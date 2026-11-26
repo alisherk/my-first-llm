@@ -1,11 +1,34 @@
-# when multiplying matrices it is important that inner dimensions match of the matrices match 
+# Quick Intuition on Matrix Multiplication
+• vector @ vector = a single number (scalar) — just one dot product measuring similarity/overlap.
+
+• matrix @ vector = a new vector (transformation) — many dot products stacked together, moving or projecting your vector into a new space.
+
+• matrix @ matrix = a batch of transformations — transforming thousands of vectors all at the exact same time in parallel.
+
+## How matrix @ matrix works
+
+Suppose you have 1,000 images, each represented by a vector of 512 numbers.
+
+- `X` is a data matrix with shape `(1000, 512)`. Each row is one image vector.
+- `W` is a weight matrix with shape `(512, 128)`. Each column is a learned feature detector.
+- `X @ W` computes a dot product between each image vector and each detector.
+
+The result has shape `(1000, 128)`: one transformed vector with 128 numbers for each image.
+
+Processing the images as a batch lets a GPU work on many calculations in parallel. This is often more efficient than processing images one at a time in a Python loop, although the speed depends on the hardware and workload.
+
+
+
+# When multiplying matrices it is important that inner dimensions match of the matrices match 
 
 ## Quick tips to check if tensors match 
 - 2D - (6, 2) * (2, 3) -> last number of the first matrix and first number of the second matrix must match - Match
+
 - 3D - (2, 6, 3) * (2, 3, 6) -> last number of the first matrix and second number of the second matrix must match -> Match
+
 - 4D - (2, 3, 6, 4) * (2, 3, 4, 5) -> last number of the first matrix and the third number of the second matrix must match - Match
 
-## Example 1: Switching Order of Multiplication
+## Example 1: Switching Order of Multiplication (2d matrices)
 
 Suppose we have matrix `inputs` with shape (6, 3) and `attn_weights` with shape (6, 6)
 
@@ -40,6 +63,46 @@ What we need to do is either transpose `attn_weights` and multiply it with `inpu
 
 Or, in this case we can simply switch the order of multiplication:
 all_context_vectors = attn_weights @ inputs so that our shapes match: (6, 6) @ (6, 3) -> (6, 3)
+
+
+## Example 2: 3D Matrices
+Suppose we have a 3D tensor `A` with shape `(2, 6, 3)` and a 3D tensor `B` with shape `(2, 3, 6)`.
+Their multiplication is valid because the last dimension of `A` (3) matches the second-to-last dimension of `B` (3).
+a = torch.tensor(
+  [
+      [
+        [0.1, 0.2, 0.3], 
+        [0.4, 0.5, 0.6], 
+        [0.7, 0.8, 0.9], 
+        [1.0, 1.1, 1.2], 
+        [1.3, 1.4, 1.5], 
+        [1.6, 1.7, 1.8]],
+      [
+        [0.9, 0.8, 0.7], 
+        [0.6, 0.5, 0.4], 
+        [0.3, 0.2, 0.1], 
+        [1.8, 1.7, 1.6], 
+        [1.5, 1.4, 1.3], 
+        [1.2, 1.1, 1.0]]
+  ]
+)
+
+b = torch.tensor(
+  [
+      [
+        [0.1, 0.2, 0.3, 0.4, 0.5, 0.6], 
+        [0.7, 0.8, 0.9, 1.0, 1.1, 1.2], 
+        [1.3, 1.4, 1.5, 1.6, 1.7, 1.8]
+      ],
+      [
+        [0.9, 0.8, 0.7, 0.6, 0.5, 0.4], 
+        [0.3, 0.2, 0.1, 1.8, 1.7, 1.6], 
+        [1.5, 1.4, 1.3, 1.2, 1.1, 1.0]
+      ]
+  ]
+)
+
+
 
 
 ## Example 2: Transposing Keys to Match Shapes

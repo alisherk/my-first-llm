@@ -45,13 +45,54 @@ keys = torch.tensor([
 
 output3 = queries @ keys.T
 
-a = torch.tensor([[6, 1], [3, 1]])
+#a = torch.tensor([[6, 1], [3, 1]])
 # a shape torch.Size([2, 2])
-b = torch.tensor([[1, 2]])
+#b = torch.tensor([[1, 2]])
 # b shape torch.Size([1, 2])
 # b shape Transpose torch.Size([2, 1]) => [[1],[2]]
 
 # row 0: 6*1 + 1*2 = 8
 # row 1: 3*1 + 1*2 = 5
-c = a @ b.T # [[8],[5]]
+#c = a @ b.T # [[8],[5]]
+
+a = torch.tensor(
+  [
+      [
+        [0.1, 0.2, 0.3], 
+        [0.4, 0.5, 0.6], 
+        [0.7, 0.8, 0.9], 
+        [1.0, 1.1, 1.2], 
+        [1.3, 1.4, 1.5], 
+        [1.6, 1.7, 1.8]],
+      [
+        [0.9, 0.8, 0.7], 
+        [0.6, 0.5, 0.4], 
+        [0.3, 0.2, 0.1], 
+        [1.8, 1.7, 1.6], 
+        [1.5, 1.4, 1.3], 
+        [1.2, 1.1, 1.0]]
+  ]
+)
+
+b = torch.tensor(
+  [
+      [
+        [0.1, 0.2, 0.3, 0.4, 0.5], 
+        [0.7, 0.8, 0.9, 1.0, 1.1], 
+        [1.3, 1.4, 1.5, 1.6, 1.7]
+      ],
+      [
+        [0.9, 0.8, 0.7, 0.6, 0.5], 
+        [0.3, 0.2, 0.1, 1.8, 1.7], 
+        [1.5, 1.4, 1.3, 1.2, 1.1]
+      ]
+  ]
+)
+print("shape of a", a.shape)
+print("shape of b", b.shape)
+
+output = a @ b
+print(output)
+print("shape of output", output.shape)
+
 
