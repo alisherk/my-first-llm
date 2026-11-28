@@ -1,0 +1,108 @@
+import tiktoken
+import torch
+from torch import nn
+
+
+class DummyTransformerBlock(nn.Module):
+    def __init__(self, config: dict) -> None:
+        super().__init__()
+        # A simple placeholder
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        # This block does nothing and just returns its input.
+        return x
+
+
+class DummyLayerNorm(nn.Module):
+    def __init__(
+        self,
+        normalized_shape: int | tuple[int, ...] | list[int],
+        eps: float = 1e-5,
+    ) -> None:
+        super().__init__()
+        # The parameters here are just to mimic the LayerNorm interface.
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        # This layer does nothing and just returns its input.
+        return x
+
+
+class DummyGPTModel(nn.Module):
+    def __init__(self, config: dict) -> None:
+        super().__init__()
+
+        self.tok_emb: nn.Embedding = nn.Embedding(config["vocab_size"], config["emb_dim"])
+        self.pos_emb: nn.Embedding = nn.Embedding(config["context_length"], config["emb_dim"])
+        self.drop_emb: nn.Dropout = nn.Dropout(config["drop_rate"])
+        
+        # Use a placeholder for TransformerBlock
+        self.trf_blocks: nn.Sequential = nn.Sequential(
+            *[DummyTransformerBlock(config) for _ in range(config["n_layers"])])
+        
+        # Use a placeholder for LayerNorm
+        self.final_norm: DummyLayerNorm = DummyLayerNorm(config["emb_dim"])
+        self.out_head: nn.Linear = nn.Linear(
+            config["emb_dim"], config["vocab_size"], bias=False
+        )
+
+    def forward(self, in_idx: torch.Tensor) -> torch.Tensor:
+        _, seq_len = in_idx.shape
+        tok_embeds = self.tok_emb(in_idx)
+        pos_embeds = self.pos_emb(torch.arange(seq_len, device=in_idx.device))
+        x = tok_embeds + pos_embeds
+        x = self.drop_emb(x)
+        x = self.trf_blocks(x)
+        x = self.final_norm(x)
+        logits = self.out_head(x)
+        return logits
+
+# Lets consider high level overview of how data flows in and out of a model like GPT 
+tokenizer = tiktoken.get_encoding("gpt2")
+batch = []
+text1 = "Every effort moves you"
+text2 = "Every day holds a"
+
+batch.append(torch.tensor(tokenizer.encode(text1)))
+batch.append(torch.tensor(tokenizer.encode(text2)))
+batch = torch.stack(batch)
+"""
+output: 
+tensor([[6109, 3626, 6100,  345],
+        [6109, 1110, 6622,  257]])
+"""
+
+# Now initialize a new 124-millioan parameter DummyGPTModel instance and feed the batch through it.
+torch.manual_seed(42)
+config = {
+    "vocab_size": 50257,
+    "emb_dim": 768,
+    "context_length": 1024,
+    "drop_rate": 0.1,
+    "n_layers": 12
+}
+model = DummyGPTModel(config)
+logits = model(batch)
+"""
+logits shape torch.Size([2, 4, 50257])
+tensor([[[ 0.1597,  0.1958, -0.1044,  ...,  0.0555,  0.4726, -0.5874],
+         [-0.7750,  0.5466, -1.2552,  ..., -0.2906,  0.1688,  0.4970],
+         [-0.9552, -1.1343,  0.4898,  ..., -0.0489, -0.2273,  0.1706],
+         [ 1.3697, -0.8169, -0.2184,  ...,  0.9854,  0.4593,  0.6592]],
+
+        [[ 0.8104, -0.2729, -0.0559,  ...,  0.3231,  0.6338, -1.0197],
+         [-0.5044,  0.9103, -1.0994,  ..., -0.4777,  0.5505, -0.5228],
+         [-0.5149,  0.4777,  1.1838,  ..., -1.0277, -0.6529, -0.0847],
+         [ 0.9222,  0.3893, -0.4700,  ...,  0.3818,  0.5648,  1.9670]]],
+       grad_fn=<UnsafeViewBackward0>)
+
+the putput indicates has 2 rows corresponding to the 2 text samples. Each
+text sample consists of 4 tokens, and each token is represented by a vector of size 50257 corresponding to the vocabulary size.
+
+The embedding has 50257 dimensions because each of these dimensions referts to a unique token in the vocabulary.
+
+Why every token gets 50257 dimensions?
+The final linear layer (nn.Linear(768, 50257, bias=False)) projects each token's meaning against all 50,257 possible words in GPT-2's vocabulary.
+Each row of 50,257 numbers is a scoreboard of raw unnormalized scores (logits) for what word comes next.
+
+Logits are raw, unnormalized dot-product scores that indicate how well each token in the vocabulary matches the current context. These are inputs to the softmax function to convert them into probabilities over the vocabulary.
+"""

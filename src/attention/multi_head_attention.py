@@ -8,6 +8,7 @@ From one attention head, we can extend the mechanism to multiple heads, each wit
 # First, we will build a multi-head attention by stacking multiple causal attention heads in parallel.
 # we will stack 2 attention heads in parallel as shown in multi_head_attention.png
 
+from numpy.ma import size
 import torch
 from torch import nn
 
@@ -752,3 +753,14 @@ token 4 ->  | [0.3660, 0.2314]   |
 token 5 ->  | [0.3241, 0.2735]   |
             +--------------------+
 """
+
+# initialize our MultiHeadAttention with heads similar to chat-gpt-2
+# GPT-2 small uses 12 heads and embedding size of 768
+num_heads = 12  # GPT-2 small uses 12 heads
+embedding_size = 768 
+
+gpt_2_inputs = torch.randn(2, 6, embedding_size)  # Example input with batch=2, tokens=6, embedding_size=768
+batch_size, context_length, d_in = gpt_2_inputs.shape
+d_out = embedding_size
+
+mha = MultiHeadAttention(num_heads=12, d_in=d_in, d_out=d_out, context_length=context_length)
