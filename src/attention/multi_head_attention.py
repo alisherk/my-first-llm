@@ -8,7 +8,6 @@ From one attention head, we can extend the mechanism to multiple heads, each wit
 # First, we will build a multi-head attention by stacking multiple causal attention heads in parallel.
 # we will stack 2 attention heads in parallel as shown in multi_head_attention.png
 
-from numpy.ma import size
 import torch
 from torch import nn
 

@@ -1,5 +1,6 @@
 import torch
-from config import MODEL_CONFIG_124M
+
+from src.model.config import MODEL_CONFIG_124M
 
 
 class Gelu(torch.nn.Module):
@@ -42,12 +43,11 @@ class FeedForwardNetwork(torch.nn.Module):
         return self.layers(x)
 
 
-# the following example will init a feed forward network with the token embedding size of 768 and 
+# the following example will init a feed forward network with the token embedding size of 768 and
 # feed it a batch input with 2 samples and three tokens each
 ffn = FeedForwardNetwork(MODEL_CONFIG_124M)
 batch_input = torch.randn(2, 3, MODEL_CONFIG_124M["emb_dim"])
 output = ffn(batch_input)
-print(output)
 """
 output -> torch.Size([2, 3, 768])
 tensor([[[ 0.0545,  0.1397, -0.0778,  ...,  0.1699,  0.1774, -0.0668],
@@ -58,19 +58,15 @@ tensor([[[ 0.0545,  0.1397, -0.0778,  ...,  0.1699,  0.1774, -0.0668],
          [-0.2333,  0.4061, -0.5104,  ...,  0.2439,  0.1407,  0.0711],
          [-0.5972, -0.1761, -0.0744,  ..., -0.1442, -0.0370, -0.2590]]],
        grad_fn=<UnsafeViewBackward0>)
-
 """
 
 """
-
 Step 1: First Linear Layer (768 -> 3072) — Brainstorming & Expanding
-
 torch.nn.Linear(768, 4 * 768) multiplies the token's 768 features by 3,072 learned feature detectors.
 
 • Why 4× wider? It gives the token a spacious 3,072-dimensional "scratchpad" to test thousands of specific hypotheses simultaneously (e.g., "Is this word a past-tense verb?", "Is this part of a Python function?", "Does this relate to travel?").
 
 • Output shape: [batch, tokens, 3072] — filled with raw positive and negative scores for all 3,072 detectors.
-
 
 Step 2: Gelu() Activation (3072 -> 3072) — The Selective Gate
 
@@ -90,13 +86,10 @@ Refer to activation_summation for a visual:
 activation_summation.jpg
 
 
-
 Step 3: Second Linear Layer (3072 -> 768) — Synthesizing & Compressing
 
 torch.nn.Linear(4 * 768, 768) takes those 3,072 filtered activations and compresses them back down into the original 768 dimensions.
 • What it does: It combines all the active detectors into a clean, enriched 768-dimensional update vector that fits right back into the Transformer's residual stream (x = x + ffn(x)).
 • Output shape: [batch, tokens, 768] (exact same shape it started with!).
-
-
 
 """
