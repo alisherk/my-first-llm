@@ -30,8 +30,10 @@ class DummyLayerNorm(nn.Module):
 class DummyGPTModel(nn.Module):
     def __init__(self, config: dict) -> None:
         super().__init__()
-
+        # we set it to vocab size 50257 to match all tokens available in the GPT-2 tokenizer
         self.tok_emb: nn.Embedding = nn.Embedding(config["vocab_size"], config["emb_dim"])
+
+        # we set to to 1024 becuse these representation positions of tokens from 0, 1, .. it does not need to be set to vocab size of the model
         self.pos_emb: nn.Embedding = nn.Embedding(config["context_length"], config["emb_dim"])
         self.drop_emb: nn.Dropout = nn.Dropout(config["drop_rate"])
         
@@ -41,6 +43,8 @@ class DummyGPTModel(nn.Module):
         
         # Use a placeholder for LayerNorm
         self.final_norm: DummyLayerNorm = DummyLayerNorm(config["emb_dim"])
+
+        # shape of self.out_head weight: (768, 50257)
         self.out_head: nn.Linear = nn.Linear(
             config["emb_dim"], config["vocab_size"], bias=False
         )
@@ -49,11 +53,35 @@ class DummyGPTModel(nn.Module):
         _, seq_len = in_idx.shape
         tok_embeds = self.tok_emb(in_idx)
         pos_embeds = self.pos_emb(torch.arange(seq_len, device=in_idx.device))
+        """
+        tok_embeds shape: torch.Size([1, 4, 768])
+        pos_embeds shape: torch.Size([4, 768])
+        """
         x = tok_embeds + pos_embeds
+        """x shape after adding embeddings: torch.Size([1, 4, 768])"""
         x = self.drop_emb(x)
+
         x = self.trf_blocks(x)
+        """x shape after transformer blocks: torch.Size([1, 4, 768])"""
         x = self.final_norm(x)
+        
+        """
+        This is a specific component that turns normalised context-aware-vector from attention blocks into logits for the vocabulary.
+        The input `x` has shape [batch_size, seq_len, emb_dim], and the output `logits` has shape [batch_size, seq_len, vocab_size].
+
+        It takes the 768 dim context vector from the last transformer block and multiplies by a 
+        massive weight matrix (768, 50257) to produce logits for each token in the vocabulary.
+
+        Each of the 50,257 columns in this layer acts like a template vector for a specific word in the vocabulary. Taking the dot product compares your sentence's current context vector against every single word in the dictionary—the closer the match, the higher the raw score (logit).
+
+        Positive values obtained via dot-product operation indicate a strong match between the context vector and the corresponding vocabulary word, while negative values indicate a weaker match.
+
+        Later we we apply softmax to these logits to convert them into probabilities for each word in the vocabulary.
+
+        If Row 0 represents the state at token "a", softmax(..., dim=-1) takes all 50,257 raw scores in Row 0, converts each one into a number between 0 and 1, and guarantees that all 50,257 probabilities in Row 0 add up to 1.0.
+        """
         logits = self.out_head(x)
+        """logits shape: torch.Size([2, 4, 50257])"""
         return logits
 
 # Lets consider high level overview of how data flows in and out of a model like GPT 
@@ -95,10 +123,10 @@ tensor([[[ 0.1597,  0.1958, -0.1044,  ...,  0.0555,  0.4726, -0.5874],
          [ 0.9222,  0.3893, -0.4700,  ...,  0.3818,  0.5648,  1.9670]]],
        grad_fn=<UnsafeViewBackward0>)
 
-the putput indicates has 2 rows corresponding to the 2 text samples. Each
+the output indicates has 2 rows corresponding to the 2 text samples. Each
 text sample consists of 4 tokens, and each token is represented by a vector of size 50257 corresponding to the vocabulary size.
 
-The embedding has 50257 dimensions because each of these dimensions referts to a unique token in the vocabulary.
+The embedding has 50257 dimensions because each of these dimensions refers to a unique token in the vocabulary.
 
 Why every token gets 50257 dimensions?
 The final linear layer (nn.Linear(768, 50257, bias=False)) projects each token's meaning against all 50,257 possible words in GPT-2's vocabulary.

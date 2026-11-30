@@ -1,4 +1,4 @@
-MODEL_CONFIG_124M = {
+MODEL_CONFIG = {
     "vocab_size": 50257,    # Vocabulary size
     "context_length": 1024, # Context length
     "emb_dim": 768,         # Embedding dimension

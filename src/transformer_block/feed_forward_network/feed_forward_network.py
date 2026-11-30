@@ -1,6 +1,8 @@
+"""Feed Forward Network (FFN) module also known as MLP for Transformer blocks."""
+
 import torch
 
-from src.model.config import MODEL_CONFIG_124M
+from src.model.config import MODEL_CONFIG
 
 
 class Gelu(torch.nn.Module):
@@ -45,8 +47,8 @@ class FeedForwardNetwork(torch.nn.Module):
 
 # the following example will init a feed forward network with the token embedding size of 768 and
 # feed it a batch input with 2 samples and three tokens each
-ffn = FeedForwardNetwork(MODEL_CONFIG_124M)
-batch_input = torch.randn(2, 3, MODEL_CONFIG_124M["emb_dim"])
+ffn = FeedForwardNetwork(MODEL_CONFIG)
+batch_input = torch.randn(2, 3, MODEL_CONFIG["emb_dim"])
 output = ffn(batch_input)
 """
 output -> torch.Size([2, 3, 768])
@@ -64,7 +66,9 @@ tensor([[[ 0.0545,  0.1397, -0.0778,  ...,  0.1699,  0.1774, -0.0668],
 Step 1: First Linear Layer (768 -> 3072) — Brainstorming & Expanding
 torch.nn.Linear(768, 4 * 768) multiplies the token's 768 features by 3,072 learned feature detectors.
 
-• Why 4× wider? It gives the token a spacious 3,072-dimensional "scratchpad" to test thousands of specific hypotheses simultaneously (e.g., "Is this word a past-tense verb?", "Is this part of a Python function?", "Does this relate to travel?").
+Creating "Working Space": After Attention blends context from earlier words into a token's 768-dimensional vector, everything is packed tightly together. Expanding it 4× wider (768 → 3,072 dimensions) gives the model breathing room to untangle and separate complex combinations of features. Why 4× wider? It gives the token a spacious 3,072-dimensional "scratchpad" to test thousands of specific hypotheses simultaneously (e.g., "Is this word a past-tense verb?", "Is this part of a Python function?", "Does this relate to travel?").
+
+Non-Linear Feature Detection (GELU): In that wider 3,072-dimensional space, each neuron acts like a specialized pattern detector (for example, detecting "this token is a city name in a historical context")`
 
 • Output shape: [batch, tokens, 3072] — filled with raw positive and negative scores for all 3,072 detectors.
 

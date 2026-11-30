@@ -51,3 +51,5 @@ Match the definition of a square root:
   out by sqrt(d_k). Dividing by sqrt(d_k) keeps scores in a balanced
   range so softmax produces smooth, learnable weights instead of
   extreme outputs like [1.0, 0.0, 0.0].
+
+

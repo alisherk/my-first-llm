@@ -1,5 +1,4 @@
 """
-
 Residual connections (also called skip connections or shortcut connections) are simple "express highways" that add a layer's original input directly onto its output: output = x + layer(x).
 
 Without x + layer(x), stacking 12, 48, or 100 layers causes two fatal problems:
