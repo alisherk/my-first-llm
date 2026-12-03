@@ -6,7 +6,7 @@ from torch import nn, optim
 from torch.utils.data import DataLoader
 
 from src.model.config import MODEL_CONFIG
-from src.model.main import GPTModel
+from src.model.main import LLM
 from src.training.loss_utils import (
     calculate_batch_cross_entropy_loss,
     calculate_data_loader_loss,
@@ -132,7 +132,7 @@ if __name__ == "__main__":
     )
 
     torch.manual_seed(42)
-    model = GPTModel(MODEL_CONFIG)
+    model = LLM(MODEL_CONFIG)
     device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
     model.to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=0.0004, weight_decay=0.1)

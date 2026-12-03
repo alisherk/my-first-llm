@@ -5,7 +5,7 @@ import torch
 from torch.utils.data import DataLoader
 
 from src.model.config import MODEL_CONFIG
-from src.model.main import GPTModel
+from src.model.main import LLM
 from src.training.data_loader import create_dataloader_v1
 
 file_path = Path(__file__).with_name("the-verdict.txt")
@@ -119,7 +119,7 @@ def calculate_data_loader_loss(
     return total_loss / num_batches
 
 
-model = GPTModel(MODEL_CONFIG)
+model = LLM(MODEL_CONFIG)
 device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
 model.to(device)
 

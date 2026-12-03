@@ -3,7 +3,7 @@ import tiktoken
 import torch
 
 from src.model.config import MODEL_CONFIG
-from src.model.main import GPTModel
+from src.model.main import LLM
 from src.training.text_utils import text_to_token_ids
 
 tokenizer = tiktoken.get_encoding("gpt2")
@@ -28,7 +28,7 @@ Targets: tensor([[3626,  6100,  220], [1107, 588,  257]])
 Target ids are shifted one position forward compared to the inputs. 
 This is crucial for training model to predict the next token in the sequence.
 """
-model = GPTModel(MODEL_CONFIG)
+model = LLM(MODEL_CONFIG)
 
 with torch.no_grad():
     logits = model(inputs)

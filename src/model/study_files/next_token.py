@@ -2,10 +2,10 @@ import tiktoken
 import torch
 
 from src.model.config import MODEL_CONFIG
-from src.model.main import GPTModel
+from src.model.main import LLM
 
 torch.manual_seed(42)
-model = GPTModel(MODEL_CONFIG)
+model = LLM(MODEL_CONFIG)
 
 tokenizer = tiktoken.get_encoding("gpt2")
 batch = []
@@ -31,7 +31,7 @@ Because GPT is an autoregressive (next-token prediction) model, the output tenso
 	• Position 3 ("you") → predicts position 4 (the brand-new next token)
 """
 
-def generate_text_simple(model: GPTModel, input: torch.Tensor, max_new_tokens: int, context_size: int) -> torch.Tensor: 
+def generate_text_simple(model: LLM, input: torch.Tensor, max_new_tokens: int, context_size: int) -> torch.Tensor:
     for _ in range(max_new_tokens):
         safe_input = input[:, -context_size:] # select the last `context_size` tokens
 

@@ -2,10 +2,10 @@ import tiktoken
 import torch
 
 from src.model.config import MODEL_CONFIG
-from src.model.main import GPTModel
+from src.model.main import LLM
 
 torch.manual_seed(42)
-model = GPTModel(MODEL_CONFIG)
+model = LLM(MODEL_CONFIG)
 
 tokenizer = tiktoken.get_encoding("gpt2")
 batch = []

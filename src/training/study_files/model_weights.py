@@ -15,9 +15,9 @@ torch.save({
 import torch
 
 from src.model.config import MODEL_CONFIG as config
-from src.model.main import GPTModel
+from src.model.main import LLM
 
-model = GPTModel(config)
+model = LLM(config)
 if torch.backends.mps.is_available():
     device = torch.device("mps")
 else:
@@ -38,6 +38,6 @@ checkpoint = torch.load(
     weights_only=True,
 )
 
-model = GPTModel(config).to(device)
+model = LLM(config).to(device)
 model.load_state_dict(checkpoint["model_state_dict"])
 model.eval()

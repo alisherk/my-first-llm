@@ -5,7 +5,7 @@ from src.transformer_block.layer_normalization.main import LayerNorm
 from src.transformer_block.main import TransformerBlock
 
 
-class GPTModel(nn.Module):
+class LLM(nn.Module):
     def __init__(self, config: dict) -> None:
         super().__init__()
         self.token_embedding = nn.Embedding(config["vocab_size"], config["emb_dim"])
