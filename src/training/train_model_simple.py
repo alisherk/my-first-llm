@@ -7,11 +7,6 @@ from torch.utils.data import DataLoader
 
 from src.model.config import MODEL_CONFIG
 from src.model.main import GPTModel
-from src.model.text_utils import (
-    generate_text_simple,
-    text_to_token_ids,
-    token_ids_to_text,
-)
 from src.training.loss_utils import (
     calculate_batch_cross_entropy_loss,
     calculate_data_loader_loss,
@@ -19,6 +14,12 @@ from src.training.loss_utils import (
 from src.training.model_evaluation_techniques import (
     trainining_data_loader,
     validation_data_loader,
+)
+from src.training.text_utils import (
+    generate,
+    generate_text_simple,
+    text_to_token_ids,
+    token_ids_to_text,
 )
 
 
@@ -135,7 +136,7 @@ lr * weight_decay * w
 """
 optimizer = torch.optim.AdamW(model.parameters(), lr=0.0004, weight_decay=0.1)
 
-num_epochs = 8
+num_epochs = 2
 tokenizer = tiktoken.get_encoding("gpt2")
 
 train_losses, val_losses, tokens_seen = train_model_simple(
@@ -183,3 +184,26 @@ Epoch 7: train loss = 2.0324237823486326, validation loss = 6.204822540283203
 Epoch 7: train loss = 1.654485821723938, validation loss = 6.217111587524414
 Every effort moves you?"  "I turned back to my work.".  "Oh, and his pictures."Oh
 """
+
+token_ids = generate(
+    model=model.to(device),
+    user_input=text_to_token_ids("Every effort moves you", tokenizer).to(device),
+    max_new_tokens=15,
+    context_size=MODEL_CONFIG["context_length"],
+    top_k=25,
+    temperature=1.4,
+)
+
+"""
+print("Output text:\n", token_ids_to_text(token_ids, tokenizer)) 
+Output text:
+ Every effort moves you to with me-- me was I-- of on of the't I Mrs
+"""
+# The recommended way in PyTorch is to save the model weights, the so-called state_dict by applying the torch.save function to the .state_dict() method:
+torch.save(
+    {
+        "model_state_dict": model.state_dict(),
+        "optimizer_state_dict": optimizer.state_dict(),
+    },
+    "model_and_optimizer.pth",
+)

@@ -4,7 +4,7 @@ import torch
 
 from src.model.config import MODEL_CONFIG
 from src.model.main import GPTModel
-from src.model.text_utils import text_to_token_ids
+from src.training.text_utils import text_to_token_ids
 
 tokenizer = tiktoken.get_encoding("gpt2")
 text1 = "every effort moves"
