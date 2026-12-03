@@ -1,0 +1,53 @@
+import torch
+from torch.utils.data import DataLoader
+
+
+def calculate_batch_cross_entropy_loss(
+    input_batch: torch.Tensor,
+    target_batch: torch.Tensor,
+    model: torch.nn.Module,
+    device: torch.device,
+) -> torch.Tensor:
+    input_batch = input_batch.to(device)
+    target_batch = target_batch.to(device)
+
+    logits = model(input_batch)
+    logits_flat = logits.reshape(-1, logits.size(-1))
+    target_batch_flat = target_batch.reshape(-1)
+
+    return torch.nn.functional.cross_entropy(logits_flat, target_batch_flat)
+
+
+def calculate_data_loader_loss(
+    data_loader: DataLoader,
+    model: torch.nn.Module,
+    device: torch.device,
+    num_batches=None,
+):
+    total_loss = 0.0
+    total_tokens = 0
+
+    if num_batches is not None and num_batches <= 0:
+        raise ValueError("num_batches must be positive")
+    
+    if len(data_loader) == 0:
+        return float("nan")
+    elif num_batches is None:
+        num_batches = len(data_loader)
+    else:
+        # Reduce the number of batches to match the total number of batches in the data loader
+        # if num_batches exceeds the number of batches in the data loader
+        num_batches = min(num_batches, len(data_loader))
+
+    for i, (input_batch, target_batch) in enumerate(data_loader):
+        if i < num_batches:
+            loss = calculate_batch_cross_entropy_loss(
+                input_batch, target_batch, model, device
+            )
+            batch_tokens = target_batch.numel()
+            total_loss += loss.item() * batch_tokens
+            total_tokens += batch_tokens
+        else:
+            break
+
+    return total_loss / total_tokens

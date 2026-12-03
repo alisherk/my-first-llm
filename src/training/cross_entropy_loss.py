@@ -4,7 +4,7 @@ import torch
 
 from src.model.config import MODEL_CONFIG
 from src.model.main import GPTModel
-from src.model.utils import text_to_token_ids
+from src.model.text_utils import text_to_token_ids
 
 tokenizer = tiktoken.get_encoding("gpt2")
 text1 = "every effort moves"
@@ -24,7 +24,9 @@ inputs = torch.cat([token_ids1, token_ids2], dim=0)
 targets = torch.cat([target_ids1, target_ids2], dim=0)
 """
 Inputs: tensor([[16833,  3626,  6100], [40, 1107, 588]])
-Targets: tensor([[3626,  6100,  220], [1107, 588,  257]]) Target ids are shifted one position forward compared to the inputs. This is crucial for training model to predict the next token in the sequence.
+Targets: tensor([[3626,  6100,  220], [1107, 588,  257]]) 
+Target ids are shifted one position forward compared to the inputs. 
+This is crucial for training model to predict the next token in the sequence.
 """
 model = GPTModel(MODEL_CONFIG)
 
@@ -45,6 +47,9 @@ Matches: tensor([False, False, False])
 # for each of the input texts, we can print the initial softmax probabality scores corresponding to the target tokens: 
 """
 probas has shape [batch, position, vocabulary]. The final line indexes all three dimensions:
+
+for each prediction position, the model produces probabilities for all 50K+ possible next tokens. You can retrieve the probability for a candidate token using its token ID:
+
 target_probas1 = torch.stack([
     probas[0, 0, 3626],  # Probability of " effort"
     probas[0, 1, 6100],  # Probability of " moves"
@@ -54,8 +59,9 @@ target_probas1 = torch.stack([
 # Select a text in the batch and the positions of its target tokens.
 text_idx = 0
 size = targets.size(1)
-# Pair each position with its target token ID to select its probability.
+# Pair each position with its target token ID to select its probability # probas shape torch.Size([2, 3, 50257])
 target_probas1 = probas[text_idx, torch.arange(size), targets[text_idx]]
+
 
 text_idx = 1
 target_probas2 = probas[text_idx, torch.arange(size), targets[text_idx]]
@@ -112,8 +118,7 @@ loss = torch.nn.functional.cross_entropy(logits_flat, targets_flat)
 """
 Perplexity is a common metric used to evaluate language models. It is defined as the exponential of the cross-entropy loss.
 A lower perplexity indicates that the model is assigning higher probabilities to the correct tokens, which means it is performing better.
-Perplexity measures how well the probability distribution predicted by the model aligns with the actual distribution of the target tokens.
-The perplexity is simply the exponential of the cross-entropy loss
+Perplexity measures how well the probability distribution predicted by the model aligns with the actual distribution of the target tokens. The perplexity is simply the exponential of the cross-entropy loss
 """
 perplexity = torch.exp(loss) # Perplexity: tensor(62834.9883)
 # A perplexity of 62,834 means the model is, on average, choosing from roughly 62,834 possibilities per token.

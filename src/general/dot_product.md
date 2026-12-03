@@ -47,7 +47,3 @@ Multiply the shadow length by the length of A: `A dot B = 5 * 4 = 20`
 
 Multiply matching coordinates and add them: `A dot B = (4 * 5) + (0 * 8.66) = 20`
 
-
-
-
-

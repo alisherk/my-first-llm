@@ -78,7 +78,7 @@ It visits each example in the dataset exactly once per epoch, ensuring that all 
 However, if you iterate over the DataLoader multiple times within the same epoch, the order of the batches may change due to shuffling. This is desired behavior to prevent NN models from overfitting to the order of the training data.
 
 As you can see last batch only contains 1 example because 5 is not divisible by the batch size of 2.
-In Practice having a smaller batch as the last batch in training epoch can disturb the convergence of the model, especially if the batch size is very small compared to the rest of the batches.
+In practice having a smaller batch as the last batch in training epoch can disturb the convergence of the model, especially if the batch size is very small compared to the rest of the batches.
 so we can drop the last incomplete batch by setting the `drop_last` parameter to `True` in the DataLoader. This ensures that all batches have the same size, which can help maintain stable training dynamics.
 """
 

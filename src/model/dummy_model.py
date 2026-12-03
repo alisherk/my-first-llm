@@ -61,35 +61,45 @@ class DummyGPTModel(nn.Module):
         """x shape after adding embeddings: torch.Size([1, 4, 768])"""
         x = self.drop_emb(x)
 
+        """
+        x shape after transformer blocks: torch.Size([1, 4, 768])
+        After passing through the transformer blocks (with the causal mask applied), the rows represent:
+
+            Row 0: The embedding for "Your", which has remained unchanged because it had no context to attend to.
+
+            Row 1: A new, context-aware embedding for "journey". This vector is a combination of the original embedding for "journey" AND information pulled from "Your".
+
+            Row 2: A new, context-aware embedding for "moves". This vector combines the original embedding for "moves" AND information pulled from "Your" and "journey".
+
+            Row 3: A new, context-aware embedding for "you". This vector combines the original embedding for "you" AND information pulled from "Your", "journey", and "moves".
+        """
         x = self.trf_blocks(x)
-        """x shape after transformer blocks: torch.Size([1, 4, 768])"""
+
+        """
+            This is a specific component that turns normalised context-aware-vector from attention blocks into logits for the vocabulary.
+            The input `x` has shape [batch_size, seq_len, emb_dim], and the output `logits` has shape [batch_size, seq_len, vocab_size].
+
+            Example:
+            When you call out_head(x), PyTorch executes x @ out_head.weight.T (transposing the weight matrix so rows and columns swap):
+                • x shape: (1, 1, 768)
+                • out_head.weight.T shape: (768, 50257)
+                • Matrix multiplication: (1, 1, 768) @ (768, 50257) → inner dimensions (768 and 768) match!
+                • Resulting output shape: (1, 1, 50257)
+                
+            so our row on the left with 768 numbers is multiplied by 50257 columns containing 768 numbers each, producing a single logit resulting in a column of 50257 logits for that token.
+
+            Each of the 50,257 columns in this layer acts like a template vector for a specific word in the vocabulary. Taking the dot product compares your sentence's current context vector against every single word in the dictionary—the closer the match, the higher the raw score (logit).
+
+            Positive values obtained via dot-product operation indicate a strong match between the context vector and the corresponding vocabulary word, while negative values indicate a weaker match.
+
+            Later we we apply softmax to these logits to convert them into probabilities for each word in the vocabulary.
+
+            If Row 0 represents the state at token "a", softmax(..., dim=-1) takes all 50,257 raw scores in Row 0, converts each one into a number between 0 and 1, and guarantees that all 50,257 probabilities in Row 0 add up to 1.0.
+            """
         x = self.final_norm(x)
         
-        """
-        This is a specific component that turns normalised context-aware-vector from attention blocks into logits for the vocabulary.
-        The input `x` has shape [batch_size, seq_len, emb_dim], and the output `logits` has shape [batch_size, seq_len, vocab_size].
-
-        Example:
-        When you call out_head(x), PyTorch executes x @ out_head.weight.T (transposing the weight matrix so rows and columns swap):
-            • x shape: (1, 1, 768)
-            • out_head.weight.T shape: (768, 50257)
-            • Matrix multiplication: (1, 1, 768) @ (768, 50257) → inner dimensions (768 and 768) match!
-            • Resulting output shape: (1, 1, 50257)
-            
-        so our row on the left with 768 numbers is multiplied by 50257 columns containing 768 numbers each, producing a single logit resulting in a column of 50257 logits for that token.
-
-
-        
-        Each of the 50,257 columns in this layer acts like a template vector for a specific word in the vocabulary. Taking the dot product compares your sentence's current context vector against every single word in the dictionary—the closer the match, the higher the raw score (logit).
-
-        Positive values obtained via dot-product operation indicate a strong match between the context vector and the corresponding vocabulary word, while negative values indicate a weaker match.
-
-        Later we we apply softmax to these logits to convert them into probabilities for each word in the vocabulary.
-
-        If Row 0 represents the state at token "a", softmax(..., dim=-1) takes all 50,257 raw scores in Row 0, converts each one into a number between 0 and 1, and guarantees that all 50,257 probabilities in Row 0 add up to 1.0.
-        """
-        logits = self.out_head(x)
-        """logits shape: torch.Size([2, 4, 50257])"""
+        logits = self.out_head(x)  #logits shape: torch.Size([2, 4, 50257])
+    
         return logits
 
 # Lets consider high level overview of how data flows in and out of a model like GPT 
