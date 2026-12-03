@@ -22,6 +22,11 @@ dist/
 .coverage.*
 htmlcov/
 
+# Gutenberg dataset and model checkpoints
+/src/pretraining/gutenberg/data/
+/src/pretraining/gutenberg/metadata/
+*.pth
+
 # OS and editor files
 .DS_Store
 *.swp

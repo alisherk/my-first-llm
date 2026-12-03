@@ -1,0 +1,14 @@
+[project]
+name = "standardized-gutenberg-corpus"
+version = "0.1.0"
+description = "Generate a local Standardized Project Gutenberg Corpus"
+requires-python = ">=3.11"
+dependencies = [
+    "lxml",
+    "nltk>=3.9",
+    "numpy",
+    "pandas",
+]
+
+[tool.uv]
+package = false

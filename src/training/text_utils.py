@@ -1,8 +1,6 @@
 import tiktoken
 import torch
 from torch import nn
-    
-tokenizer = tiktoken.get_encoding("gpt2")
 
 
 def generate(

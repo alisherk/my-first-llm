@@ -11,10 +11,6 @@ from src.training.loss_utils import (
     calculate_batch_cross_entropy_loss,
     calculate_data_loader_loss,
 )
-from src.training.model_evaluation_techniques import (
-    trainining_data_loader,
-    validation_data_loader,
-)
 from src.training.text_utils import (
     generate,
     generate_text_simple,
@@ -125,32 +121,36 @@ def train_model_simple(
     return training_losses, validation_losses, track_tokens_seen
 
 
-torch.manual_seed(42)
-model = GPTModel(MODEL_CONFIG)
-device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
-model.to(device)
-
 """
 weight_decay is a regularization hyperparameter that gently shrinks the model's weights on every training step so they do not grow overly large to memorize the training data.
 lr * weight_decay * w
 """
-optimizer = torch.optim.AdamW(model.parameters(), lr=0.0004, weight_decay=0.1)
+if __name__ == "__main__":
+    from src.training.study_files.model_evaluation_techniques import (
+        trainining_data_loader,
+        validation_data_loader,
+    )
 
-num_epochs = 2
-tokenizer = tiktoken.get_encoding("gpt2")
+    torch.manual_seed(42)
+    model = GPTModel(MODEL_CONFIG)
+    device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
+    model.to(device)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=0.0004, weight_decay=0.1)
+    num_epochs = 2
+    tokenizer = tiktoken.get_encoding("gpt2")
 
-train_losses, val_losses, tokens_seen = train_model_simple(
-    model=model,
-    train_loader=trainining_data_loader,
-    validation_loader=validation_data_loader,
-    optimizer=optimizer,
-    device=device,
-    num_epochs=num_epochs,
-    eval_freq=5,
-    eval_iter=5,
-    start_context="Every effort moves you",
-    tokenizer=tokenizer,
-)
+    train_losses, val_losses, tokens_seen = train_model_simple(
+        model=model,
+        train_loader=trainining_data_loader,
+        validation_loader=validation_data_loader,
+        optimizer=optimizer,
+        device=device,
+        num_epochs=num_epochs,
+        eval_freq=5,
+        eval_iter=5,
+        start_context="Every effort moves you",
+        tokenizer=tokenizer,
+    )
 
 """
 As we can see from below logs, our training loss improves while the validation loss remains unchanged after epoch 2, indicating overfitting.
@@ -185,14 +185,15 @@ Epoch 7: train loss = 1.654485821723938, validation loss = 6.217111587524414
 Every effort moves you?"  "I turned back to my work.".  "Oh, and his pictures."Oh
 """
 
-token_ids = generate(
-    model=model.to(device),
-    user_input=text_to_token_ids("Every effort moves you", tokenizer).to(device),
-    max_new_tokens=15,
-    context_size=MODEL_CONFIG["context_length"],
-    top_k=25,
-    temperature=1.4,
-)
+if __name__ == "__main__":
+    token_ids = generate(
+        model=model.to(device),
+        user_input=text_to_token_ids("Every effort moves you", tokenizer).to(device),
+        max_new_tokens=15,
+        context_size=MODEL_CONFIG["context_length"],
+        top_k=25,
+        temperature=1.4,
+    )
 
 """
 print("Output text:\n", token_ids_to_text(token_ids, tokenizer)) 
@@ -200,10 +201,11 @@ Output text:
  Every effort moves you to with me-- me was I-- of on of the't I Mrs
 """
 # The recommended way in PyTorch is to save the model weights, the so-called state_dict by applying the torch.save function to the .state_dict() method:
-torch.save(
-    {
-        "model_state_dict": model.state_dict(),
-        "optimizer_state_dict": optimizer.state_dict(),
-    },
-    "model_and_optimizer.pth",
-)
+if __name__ == "__main__":
+    torch.save(
+        {
+            "model_state_dict": model.state_dict(),
+            "optimizer_state_dict": optimizer.state_dict(),
+        },
+        "model_and_optimizer.pth",
+    )

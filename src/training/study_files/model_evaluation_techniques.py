@@ -2,11 +2,11 @@ from pathlib import Path
 
 import tiktoken
 import torch
-from data_loader import create_dataloader_v1
 from torch.utils.data import DataLoader
 
 from src.model.config import MODEL_CONFIG
 from src.model.main import GPTModel
+from src.training.data_loader import create_dataloader_v1
 
 file_path = Path(__file__).with_name("the-verdict.txt")
 
