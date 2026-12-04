@@ -100,9 +100,13 @@ if __name__ == "__main__":
     device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
     model.to(device)
 
-    optimizer = torch.optim.AdamW(model.parameters(), lr=0.0004, weight_decay=0.1)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=0.0003, weight_decay=0.1)
 
-    num_epochs = 5
+    num_epochs = 3
+    total_steps = len(training_loader) * num_epochs
+    initial_lr = 0.0001
+    peak_lr = 0.0003
+    warmup_steps = int(0.2 * total_steps) # 20% warmup steps
 
     """
     Training: 8129 sequences, 4064 batches
@@ -126,6 +130,9 @@ if __name__ == "__main__":
         eval_iter=5,
         start_context="Every effort moves you",
         tokenizer=tokenizer,
+        initial_lr=initial_lr,
+        peak_lr=peak_lr,
+        warmup_steps=warmup_steps,
     )
 
     torch.save(model.state_dict(), "model_weights.pth")

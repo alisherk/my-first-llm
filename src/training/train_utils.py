@@ -1,3 +1,5 @@
+import math
+
 import tiktoken
 import torch
 from torch import nn, optim
@@ -69,6 +71,9 @@ def train_model_simple(
     eval_iter: int,
     start_context: str,
     tokenizer: tiktoken.Encoding,
+    initial_lr: float,
+    peak_lr: float,
+    warmup_steps: int,
 ):
     training_losses, validation_losses, track_tokens_seen = [], [], []
     tokens_seen = 0
@@ -78,6 +83,18 @@ def train_model_simple(
         model.train()
 
         for input_batch, target_batch in train_loader:
+            global_step += 1
+            if warmup_steps > 0 and global_step < warmup_steps:
+                lr = initial_lr + (peak_lr - initial_lr) * global_step / warmup_steps
+            else:
+                progress = (global_step - warmup_steps) / (num_epochs * len(train_loader) - warmup_steps)
+                
+                lr = initial_lr + 0.5 * (peak_lr - initial_lr) * (1 + math.cos(math.pi * progress))
+
+
+            for param_group in optimizer.param_groups:
+                param_group["lr"] = lr
+
             optimizer.zero_grad()
 
             loss = calculate_batch_cross_entropy_loss(
@@ -89,7 +106,6 @@ def train_model_simple(
 
             tokens_seen += input_batch.numel()
 
-            global_step += 1
             if global_step % eval_freq == 0:
                 train_loss, val_loss = evaluate_model(
                     model, train_loader, validation_loader, device, eval_iter
