@@ -102,7 +102,7 @@ if __name__ == "__main__":
 
     optimizer = torch.optim.AdamW(model.parameters(), lr=0.0003, weight_decay=0.1)
 
-    num_epochs = 3
+    num_epochs = 4
     total_steps = len(training_loader) * num_epochs
     initial_lr = 0.0001
     peak_lr = 0.0003

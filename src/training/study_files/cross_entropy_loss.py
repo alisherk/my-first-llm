@@ -90,12 +90,35 @@ avg_log_probas = torch.mean(log_probas)
 it's a standard convention to minimize the negative average log-probability value; this means we 
 would minimize 10.7722 so that it approaches 0
 The value negative of -10.7722, i.e., 10.7722, is also called cross-entropy loss in deep learning
+
+neg_avg_log_probas = avg_log_probas * -1
+
+Because probabilities are between 0 and 1 (excluding 0), their natural log is negative:
+log(0.01) approx -4.61 -> e^-4.61
+log(0.50) approx -0.69 -> e^-0.69
+log(0.99) approx -0.01 -> e^-0.01
+log(1.0) approx 0 -> e^0
+
+| Target Token Probability | log(prob) | -log(prob) (Loss) | What Happens During Training       |
+|--------------------------|-----------|-------------------|------------------------------------|
+| 0.01 (poor)              | -4.61     | 4.61              | High penalty; optimizer pushes it  |
+|                          |           |                   | down                               |
+| 0.50 (better)            | -0.69     | 0.69              | Smaller penalty; probability moves |
+|                          |           |                   | up                                 |
+| 0.99 (strong)            | -0.01     | 0.01              | Near-zero loss; probability is     |
+|                          |           |                   | near 1                             |
+
+so logs need to go up to 0 while the flip side of the negative log-probabilities (loss) need to come down
+We are looking at both sides of one coin: the log-probabilities and the negative log-probabilities (loss).
 """
 neg_avg_log_probas = avg_log_probas * -1
 
 """
 # tensor(11.1620)
 In deep learning, this negative average log-probability is commonly referred to as the cross-entropy loss, which is minimized during training to improve the model's predictions.
+
+
+
 """
 
 # Now cross entropy can do all of this automatically by computing the negative log-likelihood of the correct tokens and averaging over the batch and sequence dimensions.

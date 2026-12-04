@@ -1,5 +1,6 @@
 """
-Another popular technique for training complex deep neural networks is cosine decay, which also adjusts the learning rate across training epochs
+Another popular technique for training complex deep neural networks is cosine decay, which also adjusts the learning rate across training epochs.
+
 In cosine decay, the learning rate follows a cosine curve, decreasing from its initial value to near zero following a half-cosine cycle
 
 This gradual reduction is designed to slow the pace of learning as the model begins to improve its weights; it reduces the risk of overshooting minima as the training progresses, which is crucial for stabilizing the training process.
@@ -20,7 +21,7 @@ As progress goes from 0 to 1, cos(theta) smoothly moves from its maximum value (
 
 progress = 0 cos(0) = +1(top of the wave)
 progress = 0.25 cos(pi/4) ≈ +0.707
-progress = 0.5 cos(pi/2) = 0 (zero crossing / inflection point)
+progress = 0.5 cos(pi/2) = 0
 progress = 0.75 cos(3*pi/4) ≈ -0.707
 progress = 1 cos(pi) = -1 (bottom of the wave)
 
@@ -116,7 +117,7 @@ for epoch in range(n_epochs):
             # Linear warmup
             lr = initial_lr + global_step * lr_increment
         else:
-            # Cosine annealing after warmup
+            # Cosine decay after warmup
             progress = (global_step - warmup_steps) / (
                 total_training_steps - warmup_steps
             )
