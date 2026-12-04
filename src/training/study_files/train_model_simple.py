@@ -113,7 +113,7 @@ def train_model_simple(
                 track_tokens_seen.append(tokens_seen)
 
                 print(
-                    f"Epoch {epoch}: train loss = {train_loss}, validation loss = {val_loss}"
+                    f"Epoch {epoch}: Global step {global_step} train loss = {train_loss}, validation loss = {val_loss}"
                 )
 
         generate_and_print_sample(model, tokenizer, device, start_context=start_context)
@@ -138,6 +138,11 @@ if __name__ == "__main__":
     optimizer = torch.optim.AdamW(model.parameters(), lr=0.0004, weight_decay=0.1)
     num_epochs = 2
     tokenizer = tiktoken.get_encoding("gpt2")
+
+    """
+    if we have 9 batches each epoch would process 9 training steps (forward and backward passes).
+    so if our epoch is 2 then we would have 2 * 9 = 18 training steps in total.
+    """
 
     train_losses, val_losses, tokens_seen = train_model_simple(
         model=model,
@@ -185,15 +190,15 @@ Epoch 7: train loss = 1.654485821723938, validation loss = 6.217111587524414
 Every effort moves you?"  "I turned back to my work.".  "Oh, and his pictures."Oh
 """
 
-if __name__ == "__main__":
-    token_ids = generate(
-        model=model.to(device),
-        user_input=text_to_token_ids("Every effort moves you", tokenizer).to(device),
-        max_new_tokens=15,
-        context_size=MODEL_CONFIG["context_length"],
-        top_k=25,
-        temperature=1.4,
-    )
+
+token_ids = generate(
+    model=model.to(device),
+    user_input=text_to_token_ids("Every effort moves you", tokenizer).to(device),
+    max_new_tokens=15,
+    context_size=MODEL_CONFIG["context_length"],
+    top_k=25,
+    temperature=1.4,
+)
 
 """
 print("Output text:\n", token_ids_to_text(token_ids, tokenizer)) 
@@ -201,11 +206,11 @@ Output text:
  Every effort moves you to with me-- me was I-- of on of the't I Mrs
 """
 # The recommended way in PyTorch is to save the model weights, the so-called state_dict by applying the torch.save function to the .state_dict() method:
-if __name__ == "__main__":
-    torch.save(
-        {
-            "model_state_dict": model.state_dict(),
-            "optimizer_state_dict": optimizer.state_dict(),
-        },
-        "model_and_optimizer.pth",
-    )
+
+torch.save(
+    {
+        "model_state_dict": model.state_dict(),
+        "optimizer_state_dict": optimizer.state_dict(),
+    },
+    "model_and_optimizer.pth",
+)

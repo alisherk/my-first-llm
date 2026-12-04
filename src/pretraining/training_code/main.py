@@ -27,7 +27,7 @@ def load_text_splits(text_dir: Path = TEXT_DIR) -> tuple[str, str]:
     validation_parts = []
     for path in book_paths:
         text = path.read_text(encoding="utf-8")
-        
+
         if not text.strip():
             raise ValueError(f"Processed book is empty: {path}")
 
@@ -38,7 +38,9 @@ def load_text_splits(text_dir: Path = TEXT_DIR) -> tuple[str, str]:
     return BOOK_SEPARATOR.join(training_parts), BOOK_SEPARATOR.join(validation_parts)
 
 
-def create_subset_loaders(tokenizer: tiktoken.Encoding = tokenizer, text_dir: Path = TEXT_DIR):
+def create_subset_loaders(
+    tokenizer: tiktoken.Encoding = tokenizer, text_dir: Path = TEXT_DIR
+):
     training_text, validation_text = load_text_splits(text_dir)
 
     for name, text, minimum in (
@@ -74,6 +76,12 @@ def create_subset_loaders(tokenizer: tiktoken.Encoding = tokenizer, text_dir: Pa
     return training_loader, validation_loader
 
 
+def count_tokens_in_full_batches(
+    num_batches: int, batch_size: int, sequence_length: int
+) -> int:
+    return num_batches * batch_size * sequence_length
+
+
 if __name__ == "__main__":
     training_loader, validation_loader = create_subset_loaders()
     print(
@@ -82,6 +90,10 @@ if __name__ == "__main__":
     print(
         f"Validation: {len(validation_loader.dataset)} sequences, {len(validation_loader)} batches"
     )
+    training_tokens = count_tokens_in_full_batches(
+        len(training_loader), BATCH_SIZE, MAX_LENGTH
+    )
+    print(f"Training input tokens per epoch: {training_tokens:,}")
 
     torch.manual_seed(42)
     model = LLM(MODEL_CONFIG)
@@ -93,10 +105,12 @@ if __name__ == "__main__":
     num_epochs = 5
 
     """
-    One epoch processes 593 training batches, with one forward pass and one backward pass per batch.
-    One training batch has 2 sequences × 256 tokens each. 
-    It also has 512 corresponding target tokens, shifted one position forward.
+    Training: 8129 sequences, 4064 batches
+    Validation: 916 sequences, 458 batches
 
+    One epoch processes 4064 training batches, with one forward pass and one backward pass per batch.
+    
+    each batch has:
     inputs:  [2, 256]
     targets: [2, 256]
     """
@@ -113,3 +127,5 @@ if __name__ == "__main__":
         start_context="Every effort moves you",
         tokenizer=tokenizer,
     )
+
+    torch.save(model.state_dict(), "model_weights.pth")

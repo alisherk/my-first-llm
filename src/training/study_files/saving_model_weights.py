@@ -24,6 +24,11 @@ else:
     device = torch.device("cpu")
 
 """
+save the file containing the model weights using torch.save
+torch.save(model.state_dict(), "model_weights.pth")
+"""
+
+"""
 This is have we can load the model weights
 name_of_checkpoint_file = "whatever_checkpoint.pth"
 model.load_state_dict(torch.load(name_of_checkpoint_file, map_location=device, weights_only=True))

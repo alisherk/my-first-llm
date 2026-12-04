@@ -100,7 +100,7 @@ def train_model_simple(
                 track_tokens_seen.append(tokens_seen)
 
                 print(
-                    f"Epoch {epoch}: train loss = {train_loss}, validation loss = {val_loss}"
+                    f"Epoch {epoch}: Global step {global_step}, train loss = {train_loss}, validation loss = {val_loss}"
                 )
 
         generate_and_print_sample(model, tokenizer, device, start_context=start_context)
