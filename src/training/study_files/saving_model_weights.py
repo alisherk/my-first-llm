@@ -29,6 +29,7 @@ torch.save(model.state_dict(), "model_weights.pth")
 """
 
 """
+
 This is have we can load the model weights
 name_of_checkpoint_file = "whatever_checkpoint.pth"
 model.load_state_dict(torch.load(name_of_checkpoint_file, map_location=device, weights_only=True))
@@ -46,3 +47,29 @@ checkpoint = torch.load(
 model = LLM(config).to(device)
 model.load_state_dict(checkpoint["model_state_dict"])
 model.eval()
+
+"""
+.th file contains matrices for our LLM and we can access all of them by there key like this:
+import torch
+
+state_dict = torch.load("model_weights.pth", weights_only=True)
+
+# 1. See every key and its tensor shape
+for key, tensor in state_dict.items():
+    print(f"{key:45s} -> {tuple(tensor.shape)}")
+
+# 2. Access a specific matrix by its key
+token_emb = state_dict["token_embedding.weight"]
+out_proj = state_dict["out_head.weight"]
+
+# accessing transformer block weights
+# Print keys inside the first transformer block
+for key, tensor in state_dict.items():
+    if key.startswith("transformer_blocks.0."):
+        print(f"{key:60s} {tuple(tensor.shape)}")
+
+q_weight = state_dict["transformer_blocks.0.att.q_proj.weight"]
+k_weight = state_dict["transformer_blocks.0.att.k_proj.weight"]
+v_weight = state_dict["transformer_blocks.0.att.v_proj.weight"]
+
+"""
