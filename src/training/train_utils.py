@@ -86,6 +86,7 @@ def train_model_simple(
             global_step += 1
             if warmup_steps > 0 and global_step < warmup_steps:
                 lr = initial_lr + (peak_lr - initial_lr) * global_step / warmup_steps
+
             else:
                 progress = (global_step - warmup_steps) / (num_epochs * len(train_loader) - warmup_steps)
                 
@@ -101,6 +102,7 @@ def train_model_simple(
                 input_batch, target_batch, model, device
             )
             loss.backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
 
             optimizer.step()
 

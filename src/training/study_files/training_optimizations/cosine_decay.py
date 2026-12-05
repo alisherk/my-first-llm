@@ -8,7 +8,7 @@ This gradual reduction is designed to slow the pace of learning as the model beg
 Cosine decay formula:
 lr = min_lr + (peak_lr - min_lr) * 0.5 * (1 + cos(pi * progress))
 
-1. Why (Pi)? In math.cos(...), Python expects the angle in radians, not degrees or percentages. A full circle is 2pi radians (360 degrees). A half-circle (from peak to trough) is pi radians (180 degrees).
+1. Why (Pi)? In math.cos(...), Python expects the angle in radians, not degrees or percentages. A full circle is 2pi radians (360 degrees). A half-circle (from peak to bottom) is pi radians (180 degrees).
 
 pi / 6  # 30 degrees in radians
 pi / 4  # 45 degrees in radians
@@ -17,7 +17,7 @@ pi / 2  # 90 degrees in radians
 pi      # 180 degrees in radians
 2 * pi  # 360 degrees in radians
 
-As progress goes from 0 to 1, cos(theta) smoothly moves from its maximum value (cos(0) = 1) to its minimum value (cos(pi) = -1), creating the characteristic half-cosine decay curve for the learning rate.
+As progress goes from 0 to 1, cos(thet) smoothly moves from its maximum value (cos(0) = 1) to its minimum value (cos(pi) = -1), creating the characteristic half-cosine decay curve for the learning rate.
 
 progress = 0 cos(0) = +1(top of the wave)
 progress = 0.25 cos(pi/4) ≈ +0.707

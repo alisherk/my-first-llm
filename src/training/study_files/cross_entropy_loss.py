@@ -89,15 +89,16 @@ avg_log_probas = torch.mean(log_probas)
 """
 it's a standard convention to minimize the negative average log-probability value; this means we 
 would minimize 10.7722 so that it approaches 0
-The value negative of -10.7722, i.e., 10.7722, is also called cross-entropy loss in deep learning
 
-neg_avg_log_probas = avg_log_probas * -1
+neg_avg_log_probas = avg_log_probas * -1 -> This is called the cross-entropy loss in deep learning
 
 Because probabilities are between 0 and 1 (excluding 0), their natural log is negative:
 log(0.01) approx -4.61 -> e^-4.61
 log(0.50) approx -0.69 -> e^-0.69
 log(0.99) approx -0.01 -> e^-0.01
 log(1.0) approx 0 -> e^0
+
+The pattern we see here that small numbers like 0.01 gives higher exponent values while large numbers like 1.0 gives lower exponent values so want want larger numbers to make sure logs go closer to 0, which corresponds to higher probabilities.
 
 | Target Token Probability | log(prob) | -log(prob) (Loss) | What Happens During Training       |
 |--------------------------|-----------|-------------------|------------------------------------|

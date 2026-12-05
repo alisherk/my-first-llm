@@ -15,11 +15,11 @@ model.load_state_dict(
 )
 model.eval()
 
-input_ids = text_to_token_ids("A journey starts with one", tokenizer).to(device)
+input_ids = text_to_token_ids("Are you tired today?", tokenizer).to(device)
 output_ids = generate(
     model=model,
     user_input=input_ids,
-    max_new_tokens=50,
+    max_new_tokens=25,
     temperature=0.8,
     top_k=50,
     context_size=MODEL_CONFIG["context_length"],
