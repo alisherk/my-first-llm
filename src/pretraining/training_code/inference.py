@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import tiktoken
 import torch
 
@@ -9,13 +11,15 @@ device = torch.device("mps")
 tokenizer = tiktoken.get_encoding("gpt2")
 
 model = LLM(MODEL_CONFIG).to(device)
-name_of_checkpoint_file = "model_weights.pth"
+file_name= "alisher_net_model_weights.pth"
+file_path = Path(__file__).resolve().parent / file_name
+
 model.load_state_dict(
-    torch.load(name_of_checkpoint_file, map_location=device, weights_only=True)
+    torch.load(file_path, map_location=device, weights_only=True)
 )
 model.eval()
 
-input_ids = text_to_token_ids("Are you tired today?", tokenizer).to(device)
+input_ids = text_to_token_ids("Every journey begins with one", tokenizer).to(device)
 output_ids = generate(
     model=model,
     user_input=input_ids,

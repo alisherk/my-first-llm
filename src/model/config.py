@@ -5,5 +5,22 @@ MODEL_CONFIG = {
     "n_heads": 12,          # Number of attention heads
     "n_layers": 12,         # Number of layers
     "drop_rate": 0.1,       # Dropout rate
-    "qkv_bias": False       # Query-Key-Value bias
+    "qkv_bias": True       # Query-Key-Value bias
 }
+
+
+class ModelConfig:
+    def __init__(self, emb_dim, n_layers, n_heads):
+        self.emb_dim = emb_dim
+        self.n_layers = n_layers
+        self.n_heads = n_heads
+
+
+class ModelConfigs:
+    small = ModelConfig(768, 12, 12)
+    medium = ModelConfig(1024, 24, 16)
+    large = ModelConfig(1280, 36, 20)
+    xl = ModelConfig(1600, 48, 25)
+
+
+model_configs = ModelConfigs()

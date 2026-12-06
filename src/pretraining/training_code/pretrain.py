@@ -128,11 +128,13 @@ if __name__ == "__main__":
         num_epochs=num_epochs,
         eval_freq=5,
         eval_iter=5,
-        start_context="Every effort moves you",
+        start_context="Every journey begins with one",
         tokenizer=tokenizer,
         initial_lr=initial_lr,
         peak_lr=peak_lr,
         warmup_steps=warmup_steps,
     )
 
-    torch.save(model.state_dict(), "model_weights.pth")
+    data_file_path = Path(__file__).resolve().parent / "alisher_net_model_weights.pth"
+
+    torch.save(model.state_dict(), data_file_path)
