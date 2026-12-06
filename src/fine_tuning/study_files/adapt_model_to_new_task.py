@@ -1,6 +1,8 @@
 """
 In the following code, we demonstrate how to fine-tune a pre-trained GPT model using the classification fine tuning.
+
 It entails 3 stages:
+
 Stage 1:
 Download the dataset
 Preprosess the dataset
@@ -83,7 +85,7 @@ file_name = "gpt2-small-124M.pth"
 # file_name = "gpt2-medium-355M.pth"
 # file_name = "gpt2-large-774M.pth"
 # file_name = "gpt2-xl-1558M.pth"
-weights_path = Path(__file__).resolve().parent / "llm_weights" / file_name
+weights_path = Path(__file__).resolve().parent.parent / "llm_weights" / file_name
 
 model = LLM(model_config)
 checkpoint = torch.load(weights_path, map_location="cpu", weights_only=True)
@@ -192,6 +194,4 @@ with torch.no_grad():
     
     probabilities = torch.softmax(outputs, dim=-1)
     predicted_class = torch.argmax(probabilities, dim=-1)
-    class_label = "spam" if predicted_class == 1 else "not spam"
-    print("Class probabilities [not spam, spam]:", probabilities)
-    print("Predicted class:", class_label)
+    print("Predicted class shape:", predicted_class.shape[0])

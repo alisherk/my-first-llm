@@ -19,7 +19,18 @@ from torch.utils.data import DataLoader, Dataset
 tokenizer = tiktoken.get_encoding("gpt2")
 # print(tokenizer.encode("<|endoftext|>", allowed_special={"<|endoftext|>"})) [50256]
 
+"""
 
+This class automatically pads and truncates text sequences to a fixed length and returns samples of the shape (sequence length, label).
+e.g Tensor([37281,   494,    89,   986, 18179,  2956, 18385,   986,   402,  1453,
+            986,   536,    74,   304,  1218,  3038,  5238, 12159,   986,   314,
+           1183,   467,   331,   272,   474, 16115,  2853, 31456,   334,   986,
+          50256, 50256, 50256, 50256, 50256, 50256, 50256, 50256, 50256, 50256,
+          50256, 50256, 50256, 50256, 50256, 50256, 50256, 50256, 50256, 50256,
+          50256, 50256, 50256, 50256, 50256, 50256, 50256, 50256, 50256]), tensor(0)
+
+Our max sequence length should match embedding dimension of the model which is 1024.
+"""
 class SpamDataset(Dataset):
     def __init__(self, csv_file, tokenizer, max_length=None, pad_token_id=50256):
         self.data = pd.read_csv(csv_file)
@@ -77,6 +88,7 @@ so we can access individual samples from the dataset using their index.
 data = train_dataset[0] or traind_data_set[0][0] or train_dataset[0][1]
 
 __len__ method returns the number of samples in the dataset.
+
 e.g
 len(train_dataset) returns the number of samples in the training dataset.
 """
@@ -100,8 +112,6 @@ tensor([37281,   494,    89,   986, 18179,  2956, 18385,   986,   402,  1453,
         50256, 50256, 50256, 50256, 50256, 50256, 50256, 50256, 50256]), tensor(0))
 """
 
-# Next we pad the validation and test setss to match the length of the longest sequence in the training dataset
-# also it is important to note that unlike predicting the next token, the following datasets are for classification tasks, so # SpamDataset returns the label for each text rather than the next token of the shape (sequence length, label).
 val_dataset = SpamDataset(
     csv_file=data_sets_dir / "validation.csv",
     max_length=train_dataset.max_length,
@@ -144,15 +154,12 @@ test_loader = DataLoader(
 )
 
 """
-print("Train loader:")
-for input_batch, target_batch in train_loader:
-    pass
+There are 1,045 training examples with a batch size of 8
+That is 130 batches in the training loader.
 
-print("Input batch dimensions:", input_batch.shape)
-print("Label batch dimensions", target_batch.shape)
+Each training batch contains:
 
-Input batch dimensions: torch.Size([8, 109])
-Label batch dimensions torch.Size([8])
+• Inputs:  [8, 109]  — 8 messages, each padded to 109 token IDs.
+• Labels:  [8]  — one spam/not-spam label per message.
 
-Now we will use these in the init_model.py script to train and evaluate our model.
 """
