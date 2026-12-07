@@ -43,7 +43,7 @@ rule (x^a)^b = x^{a * b}.
 Match the definition of a square root:
 	• By definition, the square root of x written sqrt{x} or math.sqrt(x) is the positive number that gives you x when you square it: sqrt{x}^2 = x.
 
-	• Since x^{0.5}^2 also gives you x, x ** 0.5 and math.sqrt(x) must be the exact same value.
+	• Since x^{0.5}^2 also gives you x, x ** 0.5 and math.sqrt(x) must be the exact same value because x(**0.5)^2 = x^0.5^2 = x therefor x^0.5 must equal math.sqrt(x).
     
 (Note: This pattern extends to all roots—for example, x ** (1/3) is the cube root sqrt[3]{x}, and x ** 0.25 is the fourth root sqrt[4]{x}).
 
