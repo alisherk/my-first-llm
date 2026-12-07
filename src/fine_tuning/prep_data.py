@@ -1,6 +1,5 @@
 """
 Note that the text messages have different lengths; if we want to combine multiple training examples in a batch, we have to either
-
 truncate all messages to the length of the shortest message in the dataset or batch
 pad all messages to the length of the longest message in the dataset or batch
 
@@ -31,8 +30,16 @@ e.g Tensor([37281,   494,    89,   986, 18179,  2956, 18385,   986,   402,  1453
 
 Our max sequence length should match embedding dimension of the model which is 1024.
 """
+
+
 class SpamDataset(Dataset):
-    def __init__(self, csv_file, tokenizer, max_length=None, pad_token_id=50256):
+    def __init__(
+        self,
+        csv_file: Path,
+        tokenizer: tiktoken.Encoding,
+        max_length=None,
+        pad_token_id=50256,
+    ):
         self.data = pd.read_csv(csv_file)
 
         # Pre-tokenize texts
@@ -154,8 +161,8 @@ test_loader = DataLoader(
 )
 
 """
-There are 1,045 training examples with a batch size of 8
-That is 130 batches in the training loader.
+There are 1,045 training examples in our text dataset.
+That is 130 batches in the training loader with 8 examples per batch.
 
 Each training batch contains:
 

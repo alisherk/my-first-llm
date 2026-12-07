@@ -5,8 +5,15 @@ import tiktoken
 import torch
 from torch import nn
 
-from src.fine_tuning.spam_classifier import SpamClassifier, model_config
+from src.fine_tuning.spam_classifier import SpamClassifier
+from src.model.config import MODEL_CONFIG, model_configs
 from src.model.main import LLM
+
+model_config = {
+    **MODEL_CONFIG,
+    **vars(model_configs.small),
+    "qkv_bias": True,
+}
 
 
 def classify_review(
@@ -65,6 +72,6 @@ classifier.to(device)
 classifier.eval()
 
 text = (
-    "I am a prince from Nigeria. I would like to transfer a large sum of money to your account. Please provide your credit card details."
+    "Hello there. Can you please come for dinner tonight?"
 )
 print(classify_review(text, classifier, tokenizer, device))

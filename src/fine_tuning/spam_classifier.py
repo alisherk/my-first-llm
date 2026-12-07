@@ -1,32 +1,6 @@
-"""
-In the following code, we demonstrate how to fine-tune a pre-trained GPT model using the classification fine tuning.
-It entails 3 stages:
-Stage 1:
-Download the dataset
-Preprosess the dataset
-Create the data loader for training and evaluation
-
-Stage 2:
-Initialize the pre-trained GPT model with weights
-Modify the model for fine-tuning
-Implement evaluation metrics
-
-Stage 3:
-Fine-tune the model on the dataset
-Evaluate the model's performance
-Use the model on new data-set
-"""
-
 import torch
 
-from src.model.config import MODEL_CONFIG, model_configs
 from src.model.main import LLM
-
-model_config = {
-    **MODEL_CONFIG,
-    **vars(model_configs.small),
-    "qkv_bias": True,
-}
 
 
 class SpamClassifier(torch.nn.Module):

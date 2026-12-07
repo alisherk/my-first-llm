@@ -14,7 +14,6 @@ spam     747
 Name: count, dtype: int64
 """
 
-
 def create_balanced_dataset(df):
     # Count the instances of "spam"
     num_spam = df[df["Label"] == "spam"].shape[0]

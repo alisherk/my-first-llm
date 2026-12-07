@@ -1,5 +1,5 @@
 """
-In the following code, we demonstrate how to fine-tune a pre-trained GPT model using the classification fine tuning.
+Lets fine-tune our pre-trained GPT model to be a classifier.
 
 It entails 3 stages:
 
@@ -9,7 +9,7 @@ Preprosess the dataset
 Create the data loader for training and evaluation
 
 Stage 2:
-Initialize the pre-trained GPT model with weights
+Initialize the pre-trained GPT model with existing weights
 Modify the model for fine-tuning
 Implement evaluation metrics
 
@@ -56,11 +56,11 @@ class SpamClassifier(torch.nn.Module):
         ],
        )
         """
-
         """
         That produces a boolean mask: True for real tokens and False for padding. Then .sum(dim=1) counts the real tokens in each row.
 
         For example, if the padding ID is 0, [12, 45, 0, 0] becomes [True, True, False, False],
+        now sum(dim=1) will count the number of True values, giving the number of real tokens in each row.
         """
         sequence_lengths = input_ids.ne(self.pad_token_id).sum(dim=1)  # Sequence lengths: tensor([4], device='mps:0')
 
@@ -70,7 +70,19 @@ class SpamClassifier(torch.nn.Module):
             )
 
         last_token_indices = sequence_lengths - 1 # Last token indices: tensor([3], device='mps:0')
-        batch_indices = torch.arange(input_ids.shape[0], device=input_ids.device) # Batch indices: tensor([0], device='mps:0')
+
+        """
+        For example, given:
+        "I am a prince from Nigeria. I would like to transfer a large sum of money
+        to your account. Please provide your credit card details."
+
+        so in this case, inputs_ids_shape would be torch.Size([1, 32]) if the tokenized prompt has 32 tokens.
+        so we would get 1 as the batch size. and last_token_indices would be tensor([31]) for the last non-padding token in the sequence. Where last_token_indices points to the position of the last real token in each sequence.
+
+        so hidden_states[batch_indices, last_token_indices] will select the first batch and the last non-padding token's hidden state for that batch.
+        
+        """
+        batch_indices = torch.arange(input_ids.shape[0], device=input_ids.device)
         pooled = hidden_states[batch_indices, last_token_indices] # pooled shape: torch.Size([1, 768])
         return self.out_head(pooled)
 
