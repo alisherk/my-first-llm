@@ -3,11 +3,18 @@ from pathlib import Path
 import tiktoken
 import torch
 
-from src.fine_tuning.spam_classifier import SpamClassifier, model_config
+from src.fine_tuning.spam_classifier import SpamClassifier
+from src.model.config import MODEL_CONFIG, model_configs
 from src.model.main import LLM
 
 file_name = "gpt2-small-124M.pth"
 weights_path = Path(__file__).resolve().parent / "llm_weights" / file_name
+
+model_config = {
+    **MODEL_CONFIG,
+    **vars(model_configs.small),
+    "qkv_bias": True,
+}
 
 model = LLM(model_config)
 checkpoint = torch.load(weights_path, map_location="cpu", weights_only=True)
@@ -18,6 +25,7 @@ key_names = {
     "att": "attention",
     "ff": "feed_forward_network",
 }
+
 state_dict = {}
 for key, value in checkpoint.items():
     mapped_key = ".".join(key_names.get(part, part) for part in key.split("."))
