@@ -2,8 +2,8 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader
 
-from src.fine_tuning.classier_adapter import classifier
-from src.fine_tuning.prep_data import test_loader, train_loader, val_loader
+from src.fine_tuning_classifier.classifier_adapter import classifier
+from src.fine_tuning_classifier.prep_data import test_loader, train_loader, val_loader
 
 
 def calculate_dataset_accuracy(

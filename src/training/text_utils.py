@@ -10,7 +10,7 @@ def generate(
     context_size: int,
     temperature: float = 0.0,
     top_k: int | None = None,
-    eos_id: int | None = None,
+    eos_id: int = 50256,
 ):
     for _ in range(max_new_tokens):
         safe_input = user_input[:, -context_size:]
@@ -50,13 +50,11 @@ def generate(
                 logits, dim=-1, keepdim=True
             )  # (batch_size, 1)
 
-        if (
-            predicted_token == eos_id
-        ):  # Stop generating early if end-of-sequence token is encountered and eos_id is specified
+        if eos_id is not None and torch.all(predicted_token == eos_id).item():
             break
 
         user_input = torch.cat((user_input, predicted_token), dim=1)
-
+        
     return user_input
 
 

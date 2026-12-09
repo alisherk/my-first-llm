@@ -23,3 +23,14 @@ The script reads `gutenberg/data/text/`, splits each book 90/10, reports
 the number of sequences and batches, and trains the model. See the
 [Gutenberg README](src/pretraining/gutenberg/README.md#download-a-bounded-subset)
 for downloading books by ID and choosing a subset size.
+
+To fine-tune GPT-2 medium on instructions, first download the pretrained weights
+with `uv run python -m src.model.llm_weights.load_gpt_weights`, then run:
+
+```sh
+uv run python -m src.fine_tuning_instructions.train
+uv run python -m src.fine_tuning_instructions.inference
+```
+
+Training computes loss on responses and saves
+`src/fine_tuning_instructions/instruction_model_weights.pth`, which inference loads.

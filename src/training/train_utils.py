@@ -60,7 +60,7 @@ def generate_and_print_sample(
     model.train()
 
 
-def train_model_simple(
+def train_model(
     model: nn.Module,
     train_loader: DataLoader,
     validation_loader: DataLoader,

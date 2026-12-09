@@ -6,7 +6,7 @@ import torch
 from src.model.config import MODEL_CONFIG
 from src.model.main import LLM
 from src.training.data_loader import create_dataloader_v1
-from src.training.train_utils import train_model_simple
+from src.training.train_utils import train_model
 
 TEXT_DIR = Path(__file__).resolve().parent.parent / "gutenberg" / "data" / "text"
 TRAIN_RATIO = 0.9
@@ -119,7 +119,7 @@ if __name__ == "__main__":
     targets: [2, 256]
     """
 
-    train_losses, val_losses, tokens_seen = train_model_simple(
+    train_losses, val_losses, tokens_seen = train_model(
         model=model,
         train_loader=training_loader,
         validation_loader=validation_loader,

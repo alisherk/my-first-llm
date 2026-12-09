@@ -2,13 +2,13 @@ from pathlib import Path
 
 import torch
 
-from src.fine_tuning.classier_adapter import classifier
-from src.fine_tuning.data_set_eval import (
+from src.fine_tuning_classifier.classifier_adapter import classifier
+from src.fine_tuning_classifier.eval_utils import (
     calculate_dataset_accuracy,
     calculate_loss_per_batch,
     calculate_loss_per_loader,
 )
-from src.fine_tuning.prep_data import train_loader, val_loader
+from src.fine_tuning_classifier.prep_data import train_loader, val_loader
 
 
 def evaluate_model(

@@ -1,11 +1,12 @@
 import json
 import os
+from functools import partial
 from pathlib import Path
 
 import requests
 import tiktoken
 import torch
-from torch.utils.data import Dataset
+from torch.utils.data import DataLoader, Dataset
 
 tokenizer = tiktoken.get_encoding("gpt2")
 
@@ -76,7 +77,11 @@ class InstructionDataset(Dataset):
 
 
 def collate(
-    batch: list[list[int]], pad_token_id=50256, ignore_index=-100, allow_max_length=None, device="cpu"
+    batch: list[list[int]],
+    pad_token_id=50256,
+    ignore_index=-100,
+    allow_max_length=None,
+    device="cpu",
 ):
     # Find the longest sequence in the batch + 1 for the extra padding token added later
     batch_max_length = max(len(item) + 1 for item in batch)
@@ -102,10 +107,6 @@ def collate(
         if indices.numel() > 1:
             targets[indices[1:]] = ignore_index
 
-        # maskout the inputs in targets beyond the first padding token
-        if indices.numel() > 0:
-            targets[indices[0]] = ignore_index
-            
         if allow_max_length is not None:
             inputs = inputs[:allow_max_length]
             targets = targets[:allow_max_length]
@@ -117,3 +118,47 @@ def collate(
     targets_tensor = torch.stack(targets_lst).to(device)
     return inputs_tensor, targets_tensor
 
+
+if torch.cuda.is_available():
+    device = torch.device("cuda")
+elif torch.backends.mps.is_available():
+    device = torch.device("mps")
+else:
+    device = torch.device("cpu")
+
+memoized_collate = partial(collate, device=device, allow_max_length=1024)
+
+num_workers = 0
+batch_size = 8
+
+torch.manual_seed(42)
+
+train_dataset = InstructionDataset(train_data, tokenizer)
+train_loader = DataLoader(
+    train_dataset,
+    batch_size=batch_size,
+    collate_fn=memoized_collate,
+    shuffle=True,
+    drop_last=True,
+    num_workers=num_workers,
+)
+
+val_dataset = InstructionDataset(val_data, tokenizer)
+val_loader = DataLoader(
+    val_dataset,
+    batch_size=batch_size,
+    collate_fn=memoized_collate,
+    shuffle=False,
+    drop_last=False,
+    num_workers=num_workers,
+)
+
+test_dataset = InstructionDataset(test_data, tokenizer)
+test_loader = DataLoader(
+    test_dataset,
+    batch_size=batch_size,
+    collate_fn=memoized_collate,
+    shuffle=False,
+    drop_last=False,
+    num_workers=num_workers,
+)

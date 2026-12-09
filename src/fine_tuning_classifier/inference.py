@@ -5,7 +5,7 @@ import tiktoken
 import torch
 from torch import nn
 
-from src.fine_tuning.spam_classifier import SpamClassifier
+from src.fine_tuning_classifier.spam_classifier import SpamClassifier
 from src.model.config import MODEL_CONFIG, model_configs
 from src.model.main import LLM
 
@@ -71,7 +71,5 @@ classifier.load_state_dict(
 classifier.to(device)
 classifier.eval()
 
-text = (
-    "Hello there. Can you please come for dinner tonight?"
-)
+text = "Hello there. Can you please come for dinner tonight?"
 print(classify_review(text, classifier, tokenizer, device))

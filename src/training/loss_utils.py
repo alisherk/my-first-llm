@@ -41,13 +41,18 @@ def calculate_data_loader_loss(
 
     for i, (input_batch, target_batch) in enumerate(data_loader):
         if i < num_batches:
+            batch_tokens = (target_batch != -100).sum().item()
+            if batch_tokens == 0:
+                continue
             loss = calculate_batch_cross_entropy_loss(
                 input_batch, target_batch, model, device
             )
-            batch_tokens = target_batch.numel()
             total_loss += loss.item() * batch_tokens
             total_tokens += batch_tokens
         else:
             break
+
+    if total_tokens == 0:
+        raise ValueError("No non-ignored target tokens in the selected batches")
 
     return total_loss / total_tokens
