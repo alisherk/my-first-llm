@@ -6,6 +6,9 @@ pad all messages to the length of the longest message in the dataset or batch
 We choose option 2 and pad all messages to the longest message in the dataset
 
 For that, we use <|endoftext|> as a padding token. Instead of appending a string, we can add its token id: 50256
+
+Now why do need to pad the sequences?. Padding is mainly needed to batch sequences of different lengths into a rectangular tensor. It makes the batch shape consistent; the model's training logic should then handle those padding positions so they don’t count as meaningful text.
+
 """
 
 from pathlib import Path
@@ -166,7 +169,7 @@ That is 130 batches in the training loader with 8 examples per batch.
 
 Each training batch contains:
 
-• Inputs:  [8, 109]  — 8 messages, each padded to 109 token IDs.
-• Labels:  [8]  — one spam/not-spam label per message.
+• Inputs: [8, 109] — 8 messages, each padded to 109 token IDs.
+• Labels: [8] — one spam/not-spam label per message.
 
 """
