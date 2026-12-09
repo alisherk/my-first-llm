@@ -76,7 +76,7 @@ class InstructionDataset(Dataset):
 
 
 def collate(
-    batch, pad_token_id=50256, ignore_index=-100, allow_max_length=None, device="cpu"
+    batch: list[list[int]], pad_token_id=50256, ignore_index=-100, allow_max_length=None, device="cpu"
 ):
     # Find the longest sequence in the batch + 1 for the extra padding token added later
     batch_max_length = max(len(item) + 1 for item in batch)
@@ -109,6 +109,7 @@ def collate(
         if allow_max_length is not None:
             inputs = inputs[:allow_max_length]
             targets = targets[:allow_max_length]
+
         inputs_lst.append(inputs)
         targets_lst.append(targets)
 
