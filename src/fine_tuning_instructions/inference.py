@@ -3,8 +3,7 @@ from pathlib import Path
 import tiktoken
 import torch
 
-from src.fine_tuning_instructions.prep_data import val_data
-from src.fine_tuning_instructions.prep_data2 import format_as_alpaca
+from src.fine_tuning_instructions.data_utils import format_as_alpaca, val_data
 from src.training.text_utils import generate, text_to_token_ids, token_ids_to_text
 
 tokenizer = tiktoken.get_encoding("gpt2")
@@ -36,13 +35,9 @@ else:
 model.to(device)
 model.eval()
 
-instructions, _ = format_as_alpaca(val_data[0])
+instructions, _ = format_as_alpaca(val_data[2])
 
-print("Instructions:", instructions)
-
-input_ids = text_to_token_ids(
-    instructions, tokenizer
-).to(device)
+input_ids = text_to_token_ids(instructions, tokenizer).to(device)
 output_ids = generate(
     model=model,
     user_input=input_ids,

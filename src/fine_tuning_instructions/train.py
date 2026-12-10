@@ -1,4 +1,3 @@
-import time
 from functools import partial
 from pathlib import Path
 
@@ -6,11 +5,12 @@ import tiktoken
 import torch
 from torch.utils.data import DataLoader
 
-from src.fine_tuning_instructions.prep_data import train_data, val_data
-from src.fine_tuning_instructions.prep_data2 import (
+from src.fine_tuning_instructions.data_utils import (
     InstructionDataset,
     collate,
     format_as_alpaca,
+    train_data,
+    val_data,
 )
 from src.model.config import MODEL_CONFIG, model_configs
 from src.model.main import LLM
@@ -56,15 +56,22 @@ else:
 
 model.to(device)
 
-collate_batch = partial(collate, device=device, allow_max_length=model_config["context_length"])
+# Keep batches on the CPU while they are assembled. The loss function moves
+# them to the training device, avoiding a peak where consecutive MPS batches
+# overlap during DataLoader iteration.
+collate_batch = partial(
+    collate, device="cpu", allow_max_length=model_config["context_length"]
+)
 train_loader = DataLoader(
     InstructionDataset(train_data, tokenizer),
-    batch_size=8,
+    batch_size=1,
     collate_fn=collate_batch,
     shuffle=True,
     drop_last=True,
     num_workers=0,
 )
+
+
 val_loader = DataLoader(
     InstructionDataset(val_data, tokenizer),
     batch_size=8,
@@ -73,9 +80,6 @@ val_loader = DataLoader(
     drop_last=False,
     num_workers=0,
 )
-
-start_time = time.time()
-torch.manual_seed(123)
 
 learning_rate = 0.00005
 optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate, weight_decay=0.1)
@@ -91,7 +95,7 @@ train_losses, val_losses, tokens_seen = train_model(
     optimizer,
     device,
     num_epochs=num_epochs,
-    eval_freq=5,
+    eval_freq=10,
     eval_iter=5,
     start_context=instruction,
     tokenizer=tokenizer,
@@ -102,8 +106,3 @@ train_losses, val_losses, tokens_seen = train_model(
 
 output_path = Path(__file__).resolve().parent / "instruction_model_weights.pth"
 torch.save(model.state_dict(), output_path)
-
-end_time = time.time()
-execution_time_minutes = (end_time - start_time) / 60
-print(f"Training completed in {execution_time_minutes:.2f} minutes.")
-print(f"Saved fine-tuned model to {output_path}")
