@@ -10,6 +10,7 @@ from src.training.loss_utils import (
     calculate_data_loader_loss,
 )
 from src.training.text_utils import (
+    generate,
     generate_text_simple,
     text_to_token_ids,
     token_ids_to_text,
@@ -44,6 +45,7 @@ def generate_and_print_sample(
     tokenizer: tiktoken.Encoding,
     device: torch.device,
     start_context: str,
+    eos_id: int | None = None,
 ):
     model.eval()
     
@@ -51,9 +53,15 @@ def generate_and_print_sample(
     encoded = text_to_token_ids(start_context, tokenizer).to(device)
 
     with torch.no_grad():
-        token_ids = generate_text_simple(
-            model=model, input=encoded, max_new_tokens=50, context_size=context_size
-        )
+        if eos_id is None:
+            token_ids = generate_text_simple(
+                model=model, input=encoded, max_new_tokens=50, context_size=context_size
+            )
+        else:
+            token_ids = generate(
+                model=model, user_input=encoded, max_new_tokens=50,
+                context_size=context_size, eos_id=eos_id,
+            )
 
     decoded_text = token_ids_to_text(token_ids, tokenizer)
     print(decoded_text.replace("\n", " "))
@@ -74,6 +82,7 @@ def train_model(
     initial_lr: float,
     peak_lr: float,
     warmup_steps: int,
+    sample_eos_id: int | None = None,
 ):
     training_losses, validation_losses, track_tokens_seen = [], [], []
     tokens_seen = 0
@@ -121,6 +130,8 @@ def train_model(
                     f"Epoch {epoch}: Global step {global_step}, train loss = {train_loss}, validation loss = {val_loss}"
                 )
 
-        generate_and_print_sample(model, tokenizer, device, start_context=start_context)
+        generate_and_print_sample(
+            model, tokenizer, device, start_context=start_context, eos_id=sample_eos_id
+        )
 
     return training_losses, validation_losses, track_tokens_seen

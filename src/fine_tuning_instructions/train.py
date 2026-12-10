@@ -55,16 +55,14 @@ else:
     device = torch.device("cpu")
 
 model.to(device)
+batch_size = 2
 
-# Keep batches on the CPU while they are assembled. The loss function moves
-# them to the training device, avoiding a peak where consecutive MPS batches
-# overlap during DataLoader iteration.
 collate_batch = partial(
-    collate, device="cpu", allow_max_length=model_config["context_length"]
+    collate, device="cpu", allow_max_length=model_config["context_length"], mask_instructions=False,
 )
 train_loader = DataLoader(
     InstructionDataset(train_data, tokenizer),
-    batch_size=1,
+    batch_size=batch_size,
     collate_fn=collate_batch,
     shuffle=True,
     drop_last=True,
@@ -74,7 +72,7 @@ train_loader = DataLoader(
 
 val_loader = DataLoader(
     InstructionDataset(val_data, tokenizer),
-    batch_size=8,
+    batch_size=batch_size,
     collate_fn=collate_batch,
     shuffle=False,
     drop_last=False,
@@ -87,6 +85,7 @@ optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate, weight_decay
 num_epochs = 2
 
 instruction, _ = format_as_alpaca(val_data[0])
+instruction += "\n\n### Output:\n"
 
 train_losses, val_losses, tokens_seen = train_model(
     model,
@@ -102,6 +101,7 @@ train_losses, val_losses, tokens_seen = train_model(
     initial_lr=learning_rate,
     peak_lr=learning_rate,
     warmup_steps=0,
+    sample_eos_id=tokenizer.eot_token,
 )
 
 output_path = Path(__file__).resolve().parent / "instruction_model_weights.pth"

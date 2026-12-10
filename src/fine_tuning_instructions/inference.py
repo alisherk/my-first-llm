@@ -35,9 +35,9 @@ else:
 model.to(device)
 model.eval()
 
-instructions, _ = format_as_alpaca(val_data[2])
+instructions, _ = format_as_alpaca(val_data[0])
 
-input_ids = text_to_token_ids(instructions, tokenizer).to(device)
+input_ids = text_to_token_ids("Instruction: " + "Tell me a story about a brave knight." + "\n\n### Output:\n", tokenizer).to(device)
 output_ids = generate(
     model=model,
     user_input=input_ids,
