@@ -33,3 +33,27 @@ QLoRA still needs memory for activations, adapters, and optimizer state, so it
 does not guarantee that any model will fit on any hardware. The original
 QLoRA method also uses techniques such as NF4 quantization and double
 quantization to reduce memory use.
+
+## Try the minimal adapter
+
+`adapter.py` combines our existing LoRA adapter with a frozen NF4 linear
+layer. NF4 uses 16 nonuniform values; the layer stores two 4-bit indices per
+byte and one scale per block. It reconstructs the weights for each forward
+pass, while A and B remain trainable.
+
+```python
+import torch
+from torch import nn
+
+from src.qlora.adapter import QLoRaAdapter
+
+base = nn.Linear(8, 4)
+layer = QLoRaAdapter(base, rank=2, alpha=4)
+output = layer(torch.randn(3, 8))
+print(output.shape)  # torch.Size([3, 4])
+```
+
+This is a teaching example, not an optimized QLoRA implementation: it does
+not implement double quantization or paged optimizers, and reconstructing the
+weights uses temporary memory. Quantization also means its initial output
+only approximates the original layer's output.

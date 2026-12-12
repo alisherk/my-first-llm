@@ -1,10 +1,10 @@
-import argparse
 from pathlib import Path
 
 import tiktoken
 import torch
 
 from src.fine_tuning_instructions.data_utils import format_as_alpaca, val_data
+from src.lora.lora import LoRaAdapter
 from src.model.config import MODEL_CONFIG, model_configs
 from src.model.main import LLM
 from src.training.text_utils import generate, text_to_token_ids, token_ids_to_text
@@ -19,6 +19,16 @@ def load_model(config: dict, weights_path: Path) -> LLM:
 
     model = LLM(config)
 
+    rank = 16
+    alpha = 32
+
+    for block in model.transformer_blocks:
+        attention = block.attention
+        attention.W_query = LoRaAdapter(attention.W_query, rank=rank, alpha=alpha)
+        attention.W_value = LoRaAdapter(attention.W_value, rank=rank, alpha=alpha)
+        attention.W_key = LoRaAdapter(attention.W_key, rank=rank, alpha=alpha)
+        attention.out_proj = LoRaAdapter(attention.out_proj, rank=rank, alpha=alpha)
+
     model.load_state_dict(
         torch.load(weights_path, map_location="cpu", weights_only=True), strict=True
     )
@@ -32,10 +42,8 @@ def main() -> None:
         **vars(model_configs.medium),
         "qkv_bias": True,
     }
-    weights_path = (
-        Path(__file__).resolve().parent
-        / "lora_fine_tuned_instruction_model_weights.pth"
-    )
+    filename = "lora_all_attention_instruction_model_weights.pth"
+    weights_path = Path(__file__).resolve().parent / filename
     model = load_model(model_config, weights_path)
 
     if torch.cuda.is_available():
@@ -47,10 +55,7 @@ def main() -> None:
     model.to(device)
 
     tokenizer = tiktoken.get_encoding("gpt2")
-    args = argparse.Namespace(instruction=val_data[12]["instruction"])
-    prompt, _ = format_as_alpaca(
-        {"instruction": args.instruction, "input": "", "output": ""}
-    )
+    prompt, _ = format_as_alpaca(val_data[0])
     prompt += "\n\n### Output:\n"
     input_ids = text_to_token_ids(prompt, tokenizer).to(device)
     output_ids = generate(

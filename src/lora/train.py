@@ -56,24 +56,31 @@ else:
     device = torch.device("cpu")
 
 model.to(device)
-batch_size = 8
+batch_size = 4
 
 for param in model.parameters():
     param.requires_grad = False
 
+
+rank = 16
+alpha = 32
+
 for block in model.transformer_blocks:
     attention = block.attention
     """
-    For each transformer block, the original query and value weights stay frozen. Each adapter learns small low-rank matrices A and B (in this case we reduced original dimensions from 1024 to rank=4), and adds their update to the original layers output. During fine-tuning, only the adapters train; the rest of the model stays frozen.
+    For each transformer block, the original attention weights stay frozen.
+    The adapters learn rank-8 updates for the query, key, value, and output projections.
     """
-    attention.W_query = LoRaAdapter(attention.W_query, rank=8, alpha=16)
-    attention.W_value = LoRaAdapter(attention.W_value, rank=8, alpha=16)
+    attention.W_query = LoRaAdapter(attention.W_query, rank=rank, alpha=alpha)
+    attention.W_key = LoRaAdapter(attention.W_key, rank=rank, alpha=alpha)
+    attention.W_value = LoRaAdapter(attention.W_value, rank=rank, alpha=alpha)
+    attention.out_proj = LoRaAdapter(attention.out_proj, rank=rank, alpha=alpha)
 
 collate_batch = partial(
     collate,
     device="cpu",
     allow_max_length=model_config["context_length"],
-    mask_instructions=False,
+    mask_instructions=True,
 )
 
 train_loader = DataLoader(
@@ -97,7 +104,7 @@ val_loader = DataLoader(
 learning_rate = 0.00005
 optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate, weight_decay=0.1)
 
-num_epochs = 3
+num_epochs = 7
 
 instruction, _ = format_as_alpaca(val_data[0])
 instruction += "\n\n### Output:\n"
@@ -119,5 +126,5 @@ train_losses, val_losses, tokens_seen = train_model(
     sample_eos_id=tokenizer.eot_token,
 )
 
-output_path = Path(__file__).resolve().parent / "lora_fine_tuned_instruction_model_weights.pth"
+output_path = Path(__file__).resolve().parent / "lora_all_attention_instruction_model_weights.pth"
 torch.save(model.state_dict(), output_path)
