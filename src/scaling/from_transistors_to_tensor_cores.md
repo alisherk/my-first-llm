@@ -1,5 +1,5 @@
 
-# From Tiny Switches to AI Brains: The Story of a MAC Unit (Multiply-Accumulate)
+# From Tiny Switches to AI Brains: The Story of a MAC Unit (Multiply-Accumulate) Multiply and Add and Combine
 Every calculation inside an AI chip starts with something astonishingly simple: **billions of microscopic switches flipping electricity on and off**.
 
 ## 1. A Switch That Thinks (`Transistors` → `Logic Gates`)

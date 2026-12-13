@@ -31,12 +31,6 @@ from src.lora.lora import LoRaAdapter
 
 class NF4Linear(nn.Module):
     """Recreate a linear layer from blockwise, 4-bit NF4 weights.
-
-    NF4 is a nonuniform 4-bit codebook: unlike evenly spaced integer levels,
-    the 16 stored values are concentrated near zero and spaced farther apart
-    near the extremes.  This is useful for normally distributed neural-network
-    weights because most values are close to zero.
-
     Quantization happens once in ``__init__``.  The original weight tensor is
     detached, so it is not used by an optimizer and no training graph is kept.
     """
@@ -132,6 +126,12 @@ class NF4Linear(nn.Module):
 
         # Convert indices to NF4 levels, then restore each block's scale.
         blocks = self.levels[indices].reshape(-1, self.block_size)
+
+        # Reconstruct a dequantized weight tensor in memory.  This is
+        # approximate: levels are the 16 fixed NF4 values and scales restore
+        # the magnitude of each 64-weight block.  The product is not converted
+        # back into packed storage; it is a temporary floating-point tensor
+        # used only to calculate this layer's output.
         weights = (blocks * self.scales[:, None]).reshape(-1)
 
         # Remove padded values and restore the original 2-D weight shape.
