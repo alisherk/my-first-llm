@@ -49,10 +49,16 @@ What is inside a single H100 SM?
 
 Each of the 132 SMs on an H100 contains its own local toolkit:
 
-• 128 CUDA Cores: General-purpose math workers that handle basic arithmetic (addition, multiplication, Softmax exponentials, dropout masks).
+- 128 CUDA Cores: General-purpose math workers that handle basic arithmetic (addition, multiplication, Softmax exponentials, dropout masks).
 
-• 4 Tensor Cores: Heavy-duty matrix engines physically wired to multiply whole tiles of numbers (A @ B) in a single clock cycle.
+what one cuda core can do: Each CUDA core is capable of performing basic arithmetic operations like addition and multiplication, as well as more complex functions like Softmax exponentials and applying dropout masks.
 
-• Shared Memory (SRAM): A tiny, ultra-fast scratchpad right next to the cores so workers on the same SM can share intermediate numbers without waiting for slow main GPU memory (HBM).
+- 4 Tensor Cores: Heavy-duty matrix engines physically wired to multiply whole tiles of numbers (A @ B) in a single clock cycle.
 
-• Warp Schedulers: Traffic controllers that group threads into teams of 32 (called warps) and keep all the cores fed with zero idle time.
+each Tensor Core is capable of performing matrix multiplications on whole tiles of numbers in a single clock cycle.
+
+- Shared Memory (SRAM): A tiny, ultra-fast scratchpad right next to the cores so workers on the same SM can share intermediate numbers without waiting for slow main GPU memory (HBM).
+
+- HBM (High Bandwidth Memory): The main memory for the GPU, used to store large tensors and model parameters that don't fit in the SM's shared memory.
+
+- Warp Schedulers: Traffic controllers that group threads into teams of 32 (called warps) and keep all the cores fed with zero idle time.

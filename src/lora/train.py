@@ -102,9 +102,12 @@ val_loader = DataLoader(
 )
 
 learning_rate = 0.00005
-optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate, weight_decay=0.1)
+optimizer = torch.optim.AdamW(
+    (p for p in model.parameters() if p.requires_grad),
+    lr=learning_rate,
+)
 
-num_epochs = 7
+num_epochs = 8
 
 instruction, _ = format_as_alpaca(val_data[0])
 instruction += "\n\n### Output:\n"
