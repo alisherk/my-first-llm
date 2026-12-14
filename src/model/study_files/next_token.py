@@ -59,5 +59,3 @@ decoded_text = tokenizer.decode(out.squeeze(0).tolist())
 """
 Hello, I am ShinraXXX infolicense financially any
 """
-
-print(decoded_text)
