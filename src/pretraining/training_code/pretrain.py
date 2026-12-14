@@ -2,6 +2,7 @@ from pathlib import Path
 
 import tiktoken
 import torch
+from torch.utils.data import DataLoader, Subset
 
 from src.model.config import MODEL_CONFIG
 from src.model.main import LLM
@@ -11,7 +12,9 @@ from src.training.train_utils import train_model
 TEXT_DIR = Path(__file__).resolve().parent.parent / "gutenberg" / "data" / "text"
 TRAIN_RATIO = 0.9
 BATCH_SIZE = 2
-MAX_LENGTH = 256
+MAX_LENGTH = MODEL_CONFIG["context_length"]
+EVAL_FREQ = 100
+EVAL_ITER = 5
 BOOK_SEPARATOR = "\n<|endoftext|>\n"
 
 tokenizer = tiktoken.get_encoding("gpt2")
@@ -76,6 +79,17 @@ def create_subset_loaders(
     return training_loader, validation_loader
 
 
+def create_validation_eval_loader(validation_loader: DataLoader) -> DataLoader:
+    dataset = validation_loader.dataset
+    sample_count = min(len(dataset), BATCH_SIZE * EVAL_ITER)
+    # Select the midpoint of each equally sized region of the validation set.
+    indices = [
+        (2 * index + 1) * len(dataset) // (2 * sample_count)
+        for index in range(sample_count)
+    ]
+    return DataLoader(Subset(dataset, indices), batch_size=BATCH_SIZE, shuffle=False)
+
+
 def count_tokens_in_full_batches(
     num_batches: int, batch_size: int, sequence_length: int
 ) -> int:
@@ -84,18 +98,19 @@ def count_tokens_in_full_batches(
 
 if __name__ == "__main__":
     training_loader, validation_loader = create_subset_loaders()
+    validation_eval_loader = create_validation_eval_loader(validation_loader)
     print(
         f"Training: {len(training_loader.dataset)} sequences, {len(training_loader)} batches"
     )
     print(
         f"Validation: {len(validation_loader.dataset)} sequences, {len(validation_loader)} batches"
     )
+    print(f"Validation sample: {len(validation_eval_loader.dataset)} sequences")
     training_tokens = count_tokens_in_full_batches(
         len(training_loader), BATCH_SIZE, MAX_LENGTH
     )
     print(f"Training input tokens per epoch: {training_tokens:,}")
 
-    torch.manual_seed(42)
     model = LLM(MODEL_CONFIG)
     device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
     model.to(device)
@@ -108,26 +123,15 @@ if __name__ == "__main__":
     peak_lr = 0.0003
     warmup_steps = int(0.2 * total_steps) # 20% warmup steps
 
-    """
-    Training: 8129 sequences, 4064 batches
-    Validation: 916 sequences, 458 batches
-
-    One epoch processes 4064 training batches, with one forward pass and one backward pass per batch.
-    
-    each batch has:
-    inputs:  [2, 256]
-    targets: [2, 256]
-    """
-
     train_losses, val_losses, tokens_seen = train_model(
         model=model,
         train_loader=training_loader,
-        validation_loader=validation_loader,
+        validation_loader=validation_eval_loader,
         optimizer=optimizer,
         device=device,
         num_epochs=num_epochs,
-        eval_freq=5,
-        eval_iter=5,
+        eval_freq=EVAL_FREQ,
+        eval_iter=EVAL_ITER,
         start_context="Every journey begins with one",
         tokenizer=tokenizer,
         initial_lr=initial_lr,

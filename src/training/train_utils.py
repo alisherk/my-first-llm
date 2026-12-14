@@ -8,6 +8,7 @@ from torch.utils.data import DataLoader
 from src.training.loss_utils import (
     calculate_batch_cross_entropy_loss,
     calculate_data_loader_loss,
+    predict,
 )
 from src.training.text_utils import (
     generate,
@@ -88,6 +89,9 @@ def train_model(
     tokens_seen = 0
     global_step = -1
 
+    # Each epoch contains roughly 409K batched linear-layer operations and 5,597 optimizer steps.
+    # These estimates depend on the number of batches and the model architecture.
+    # "Batched" means two sequences are processed together in a single batch.
     for epoch in range(num_epochs):
         model.train()
 
@@ -107,9 +111,9 @@ def train_model(
 
             optimizer.zero_grad()
 
-            loss = calculate_batch_cross_entropy_loss(
-                input_batch, target_batch, model, device
-            )
+            logits = predict(model, input_batch, device)
+            
+            loss = calculate_batch_cross_entropy_loss(logits, target_batch)
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
 

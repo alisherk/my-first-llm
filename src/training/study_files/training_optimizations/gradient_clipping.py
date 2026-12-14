@@ -48,12 +48,12 @@ Given:
 from pathlib import Path
 
 import torch
-from torch import nn, tensor
+from torch import nn
 
 from src.model.config import MODEL_CONFIG
 from src.model.main import LLM
 from src.training.data_loader import create_dataloader_v1
-from src.training.loss_utils import calculate_batch_cross_entropy_loss
+from src.training.loss_utils import calculate_batch_cross_entropy_loss, predict
 
 torch.manual_seed(123)
 model = LLM(MODEL_CONFIG)
@@ -90,7 +90,8 @@ val_loader = create_dataloader_v1(
     num_workers=0,
 )
 for input_batch, target_batch in train_loader:
-    loss = calculate_batch_cross_entropy_loss(input_batch, target_batch, model, device)
+    logits = predict(model, input_batch, device)
+    loss = calculate_batch_cross_entropy_loss(logits, target_batch)
     loss.backward()
 
 

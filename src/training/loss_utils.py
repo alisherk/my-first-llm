@@ -2,16 +2,20 @@ import torch
 from torch.utils.data import DataLoader
 
 
-def calculate_batch_cross_entropy_loss(
-    input_batch: torch.Tensor,
-    target_batch: torch.Tensor,
+def predict(
     model: torch.nn.Module,
+    input_batch: torch.Tensor,
     device: torch.device,
 ) -> torch.Tensor:
-    input_batch = input_batch.to(device)
-    target_batch = target_batch.to(device)
+    return model(input_batch.to(device))
 
-    logits = model(input_batch)
+
+def calculate_batch_cross_entropy_loss(
+    logits: torch.Tensor,
+    target_batch: torch.Tensor,
+) -> torch.Tensor:
+    """Calculate cross entropy from [batch, sequence, vocab] logits and targets."""
+    target_batch = target_batch.to(logits.device)
     logits_flat = logits.reshape(-1, logits.size(-1))
     target_batch_flat = target_batch.reshape(-1)
 
@@ -44,9 +48,8 @@ def calculate_data_loader_loss(
             batch_tokens = (target_batch != -100).sum().item()
             if batch_tokens == 0:
                 continue
-            loss = calculate_batch_cross_entropy_loss(
-                input_batch, target_batch, model, device
-            )
+            logits = predict(model, input_batch, device)
+            loss = calculate_batch_cross_entropy_loss(logits, target_batch)
             total_loss += loss.item() * batch_tokens
             total_tokens += batch_tokens
         else:

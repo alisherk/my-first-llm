@@ -10,6 +10,7 @@ from src.model.main import LLM
 from src.training.loss_utils import (
     calculate_batch_cross_entropy_loss,
     calculate_data_loader_loss,
+    predict,
 )
 from src.training.text_utils import (
     generate,
@@ -93,9 +94,8 @@ def train_model_simple(
         for input_batch, target_batch in train_loader:
             optimizer.zero_grad()
 
-            loss = calculate_batch_cross_entropy_loss(
-                input_batch, target_batch, model, device
-            )
+            logits = predict(model, input_batch, device)
+            loss = calculate_batch_cross_entropy_loss(logits, target_batch)
             loss.backward()
 
             optimizer.step()

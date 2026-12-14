@@ -11,65 +11,311 @@ Linear transformations have specific rules:
 - parallel lines must remain parallel.
 - grid lines must remain evenly spaced and parallel.
 
-# How can we describe transformation numerically?
+# How can we quickly explain a transformation?
 
-A linear transformation can be described numerically using a matrix.
-How can we, given the coordinates of the vector, express where the transformation will end up after applying the linear transformation?
+Consider a vector:
 
-Turns out we can only need to record basis vectors i hat along x and j hat along y (in 2D) or along each axis (in higher dimensions). By knowing how the transformation affects these basis vectors, we can determine how it will affect any vector in the space. This is because any vector can be expressed as a linear combination of the basis vectors, and linear transformations preserve linear combinations.
+$$
+v =
+\begin{bmatrix}
+-1 \\ 2
+\end{bmatrix}
+$$
 
-Lets consider the vector [-1, 2] in 2D space -> v' = -1i + 2j
+In the standard 2D coordinate system, the basis vectors are:
 
-if we rotate the vector 90 degrees clockwise, the new vector will be [2, 1] -> v' = 2i + 1j
-That way we can deduce the effect of the linear transformation on any vector by knowing its effect on the basis vectors.
+$$
+i =
+\begin{bmatrix}
+1 \\ 0
+\end{bmatrix},
+\qquad
+j =
+\begin{bmatrix}
+0 \\ 1
+\end{bmatrix}
+$$
 
-what if we have 2 vectors [1, -2] and [3, 0] in 2D space? We can express them as linear combinations of the basis vectors i hat and j hat:
+Therefore, \(v\) can be written as a linear combination:
 
-= -1[1, -2] + 2[3, 0] = [-1, 2] + [6, 0] = [5, 2]
+$$
+v = -1i + 2j
+$$
 
-so formula to tell where any vector would end up after applying the linear transformation:
-[x, y] = x[i', j'] + y[i', j'] = xi' + yj'
+Now suppose a linear transformation sends the basis vectors to:
 
-Let's see if we do with this 2x2 matrix representing a linear transformation:
-[a b] -> imagine [a c] where first basis will land and the second basis will land at [b d]
-[c d]
+$$
+i' =
+\begin{bmatrix}
+1 \\ -2
+\end{bmatrix},
+\qquad
+j' =
+\begin{bmatrix}
+3 \\ 0
+\end{bmatrix}
+$$
 
-if we apply this transformation to some vector [x y], what do we get:
-x[a, c] + y[b, d] = [xa + yb, xc + yd]
+Because linear transformations preserve linear combinations, \(v\) moves to the same linear combination of \(i'\) and \(j'\):
 
-if we rotate all coordinates counterclockwise by 90 degrees, the new coordinates of the basis vectors will be:
-i' = [0, 1]
-j' = [-1, 0]
+$$
+v'
+= -1i' + 2j'
+= -1
+\begin{bmatrix}
+1 \\ -2
+\end{bmatrix}
++ 2
+\begin{bmatrix}
+3 \\ 0
+\end{bmatrix}
+=
+\begin{bmatrix}
+5 \\ 2
+\end{bmatrix}
+$$
 
-to figure out what happens to each vector under this transformation, we express the vector as a linear combination of the basis vectors and then apply the transformation to each basis vector accordingly. For example, for a vector [x, y]:
+For any vector \(v = xi + yj\), the general formula is:
 
-[0 -1][x]
-[1  0][y]
+$$
+T(v) = xi' + yj'
+$$
 
-Linear transformation is to move about in space in a way that preserves the structure of the vector space by keeping lines straight, the origin fixed, and parallelism intact.
+It is enough to know where the basis vectors land to determine where every vector lands.
 
-# what is composition of a rotation and shear
-When we compose a rotation and a shear, we are essentially applying two linear transformations one after the other.
-But as any linear transformation, it can be described as a matrix by following i hat and j hat:
+The transformed basis vectors can be packaged as the columns of a matrix:
 
-Starting position of the basis vectors:
-i = [1, 0]
-j = [0, 1]
+$$
+T =
+\begin{bmatrix}
+1 & 3 \\
+-2 & 0
+\end{bmatrix}
+$$
 
-rotate 90 degrees counterclockwise:
-i' = [0, 1]
-j' = [-1, 0]
+The first column represents \(i'\), and the second column represents \(j'\).
 
-shear along x-axis (for example, x' = x + ky):
-i'' = [1, 1]  # assuming k = 1 for simplicity
-j'' = [-1, 0]  # j' remains the same
+A matrix is a coordinate-based description of a linear transformation. Its columns tell us where the coordinate basis vectors go, and matrix multiplication uses the input coordinates to form the corresponding combination of those transformed basis vectors.
 
-So this new matrix catches the overall effect of the composition of the rotation and shear transformations.
+## Representing a transformation with a matrix
 
-The resulting matrix representing the composition can be written as:
-[i'' j''] = [[1, -1], [1, 0]]
+Suppose:
 
-# linear transformation in 3d space can be represented by basis vectors
+$$
+i' =
+\begin{bmatrix}
+a \\ c
+\end{bmatrix},
+\qquad
+j' =
+\begin{bmatrix}
+b \\ d
+\end{bmatrix}
+$$
+
+Place these transformed basis vectors as columns in a matrix:
+
+$$
+A =
+\begin{bmatrix}
+a & b \\
+c & d
+\end{bmatrix}
+$$
+
+Multiplying the matrix by a vector \(v = [x,\ y]^T\) gives:
+
+$$
+Av =
+\begin{bmatrix}
+a & b \\
+c & d
+\end{bmatrix}
+\begin{bmatrix}
+x \\ y
+\end{bmatrix}
+=
+x
+\begin{bmatrix}
+a \\ c
+\end{bmatrix}
++
+y
+\begin{bmatrix}
+b \\ d
+\end{bmatrix}
+=
+\begin{bmatrix}
+ax + by \\ cx + dy
+\end{bmatrix}
+$$
+
+Thus, each column of \(A\) is the destination of a basis vector.
+
+For a 90-degree counterclockwise rotation:
+
+$$
+i' =
+\begin{bmatrix}
+0 \\ 1
+\end{bmatrix},
+\qquad
+j' =
+\begin{bmatrix}
+-1 \\ 0
+\end{bmatrix}
+$$
+
+so the transformation matrix is:
+
+$$
+R =
+\begin{bmatrix}
+0 & -1 \\
+1 & 0
+\end{bmatrix}
+$$
+
+# Composition of a rotation and shear
+
+Composition means applying one linear transformation after another.
+To find the combined result, we can follow the standard basis vectors through each transformation.
+
+Start with:
+
+$$
+i =
+\begin{bmatrix}
+1 \\ 0
+\end{bmatrix},
+\qquad
+j =
+\begin{bmatrix}
+0 \\ 1
+\end{bmatrix}
+$$
+
+## 1. Rotate 90 degrees counterclockwise
+
+The rotation matrix is:
+
+$$
+R =
+\begin{bmatrix}
+0 & -1 \\
+1 & 0
+\end{bmatrix}
+$$
+
+It sends the basis vectors to:
+
+$$
+i' = Ri =
+\begin{bmatrix}
+0 \\ 1
+\end{bmatrix},
+\qquad
+j' = Rj =
+\begin{bmatrix}
+-1 \\ 0
+\end{bmatrix}
+$$
+
+## 2. Apply an x-direction shear
+
+An x-direction shear moves each point according to:
+
+$$
+T(x,y) = (x + ky,\ y)
+$$
+
+For \(k = 1\), the shear matrix is:
+
+$$
+S =
+\begin{bmatrix}
+1 & 1 \\
+0 & 1
+\end{bmatrix}
+$$
+
+Applying the shear to the rotated basis vectors gives:
+
+$$
+i'' = Si'
+=
+\begin{bmatrix}
+1 & 1 \\
+0 & 1
+\end{bmatrix}
+\begin{bmatrix}
+0 \\ 1
+\end{bmatrix}
+=
+\begin{bmatrix}
+1 \\ 1
+\end{bmatrix}
+$$
+
+$$
+j'' = Sj'
+=
+\begin{bmatrix}
+1 & 1 \\
+0 & 1
+\end{bmatrix}
+\begin{bmatrix}
+-1 \\ 0
+\end{bmatrix}
+=
+\begin{bmatrix}
+-1 \\ 0
+\end{bmatrix}
+$$
+
+The final basis vectors become the columns of the combined transformation:
+
+$$
+T =
+\begin{bmatrix}
+i'' & j''
+\end{bmatrix}
+=
+\begin{bmatrix}
+1 & -1 \\
+1 & 0
+\end{bmatrix}
+$$
+
+We can obtain the same matrix by multiplying the transformations:
+
+$$
+T = SR =
+\begin{bmatrix}
+1 & 1 \\
+0 & 1
+\end{bmatrix}
+\begin{bmatrix}
+0 & -1 \\
+1 & 0
+\end{bmatrix}
+=
+\begin{bmatrix}
+1 & -1 \\
+1 & 0
+\end{bmatrix}
+$$
+
+Matrix multiplication is read from right to left here: \(R\) is applied first, and then \(S\) is applied.
+Yes. Multiplying matrices represents applying their transformations one after another.
+
+If B is applied first and A second, the combined transformation is: A * B
+
+For a vector v: A(Bv)
+
+The matrix on the right acts first. So matrix multiplication is generally not commutative: AB usually differs from BA.
+
+# Linear transformation in 3d space can be represented by basis vectors
 
 In 3D space, we have three basis vectors: i hat, j hat, and k hat:
 i = [1, 0, -1]
