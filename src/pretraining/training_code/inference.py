@@ -24,7 +24,7 @@ output_ids = generate(
     model=model,
     user_input=input_ids,
     max_new_tokens=25,
-    temperature=0.8,
+    temperature=0,
     top_k=50,
     context_size=MODEL_CONFIG["context_length"],
 )
