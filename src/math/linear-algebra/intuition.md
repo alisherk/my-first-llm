@@ -123,7 +123,7 @@ c & d
 \end{bmatrix}
 $$
 
-Multiplying the matrix by a vector \(v = [x,\ y]^T\) gives:
+Multiplying the matrix by a vector gives:
 
 $$
 Av =
@@ -314,6 +314,10 @@ If B is applied first and A second, the combined transformation is: A * B
 For a vector v: A(Bv)
 
 The matrix on the right acts first. So matrix multiplication is generally not commutative: AB usually differs from BA.
+
+Now if we have some vector [x, y], we can apply transformations by first rotation matrix and shear matrix individually, or by using the combined transformation matrix T = SR. (Please checkout `rotation_shear.py` for an example)
+
+So we can conclude that a matrix is a coordinate-based description of a linear transformation. Its columns tell us where the coordinate basis vectors go, and matrix multiplication uses the input coordinates to form the corresponding combination of those transformed basis vectors.
 
 # Linear transformation in 3d space can be represented by basis vectors
 

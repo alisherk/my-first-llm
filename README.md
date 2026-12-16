@@ -16,7 +16,7 @@ uv run python -m src.transformer_block.feed_forward_network
 To train on the processed Gutenberg subset, run from the project root:
 
 ```sh
-uv run python -m src.pretraining.training_code.main
+uv run python -m src.pretraining.training_code.pretrain_phase_one
 ```
 
 The script reads `gutenberg/data/text/`, splits each book 90/10, reports
@@ -34,3 +34,8 @@ uv run python -m src.fine_tuning_instructions.inference
 
 Training computes loss on responses and saves
 `src/fine_tuning_instructions/instruction_model_weights.pth`, which inference loads.
+
+[Smol-SmolTalk](https://huggingface.co/datasets/HuggingFaceTB/smol-smoltalk)
+is a synthetic conversation dataset adapted for models under 1 billion
+parameters. It could be used for future chat fine-tuning of alisher_net; it is
+not yet integrated into this project.

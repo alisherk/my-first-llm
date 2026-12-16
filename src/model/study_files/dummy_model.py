@@ -2,6 +2,17 @@ import tiktoken
 import torch
 from torch import nn
 
+"""
+Overall intution: 
+
+The prompt is converted into points in a learned multidimensional space. Attention allows those points to exchange information. A sequence of learned transformations changes their positions into context-aware representations. The final representation is used to produce a probability distribution over possible next tokens.
+
+During inference, the matrices are fixed learned parameters. The vectors representing the current prompt are temporary activations moving through those transformations.
+
+Each token begins as a point in a high-dimensional space. It has many overlapping connections to patterns, positions, meanings, and other tokens. As the model processes the prompt, those connections change, and the point moves to a new location that represents the token in context.
+
+"""
+
 
 class DummyTransformerBlock(nn.Module):
     def __init__(self, config: dict) -> None:

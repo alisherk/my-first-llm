@@ -1,4 +1,5 @@
 import math
+from collections.abc import Callable
 
 import tiktoken
 import torch
@@ -84,6 +85,7 @@ def train_model(
     peak_lr: float,
     warmup_steps: int,
     sample_eos_id: int | None = None,
+    step_callback: Callable[[int], None] | None = None,
 ):
     training_losses, validation_losses, track_tokens_seen = [], [], []
     tokens_seen = 0
@@ -120,6 +122,9 @@ def train_model(
             optimizer.step()
 
             tokens_seen += input_batch.numel() # if batch shape is [2, 256], this would add 512 tokens seen
+
+            if step_callback is not None:
+                step_callback(global_step + 1)
 
             if global_step % eval_freq == 0:
                 train_loss, val_loss = evaluate_model(
