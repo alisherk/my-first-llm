@@ -14,9 +14,9 @@ from src.training.train_utils import train_model
 
 tokenizer = tiktoken.get_encoding("gpt2")
 WEIGHTS_DIR = Path(__file__).resolve().parent
-SOURCE_WEIGHTS = WEIGHTS_DIR / "alisher_net_model_weights.pth"
-OUTPUT_WEIGHTS = WEIGHTS_DIR / "alisher_net_phase_two_weights.pth"
-CHECKPOINT_WEIGHTS = WEIGHTS_DIR / "alisher_net_phase_two_checkpoint.pth"
+SOURCE_WEIGHTS = WEIGHTS_DIR / "alisher_net_phase_two_weights.pth"
+OUTPUT_WEIGHTS = WEIGHTS_DIR / "alisher_net_phase_three_weights.pth"
+CHECKPOINT_WEIGHTS = WEIGHTS_DIR / "alisher_net_phase_three_checkpoint.pth"
 TEXT_DIR = WEIGHTS_DIR.parent / "gutenberg" / "data" / "text"
 NUM_EPOCHS = 2
 BATCH_SIZE = 2
@@ -85,7 +85,7 @@ def main() -> None:
         num_epochs=NUM_EPOCHS,
         eval_freq=EVAL_FREQ,
         eval_iter=EVAL_ITER,
-        start_context="Every journey begins with one",
+        start_context="To be or not to be",
         tokenizer=tokenizer,
         initial_lr=INITIAL_LR,
         peak_lr=PEAK_LR,
@@ -94,7 +94,7 @@ def main() -> None:
     )
 
     save_weights(model, OUTPUT_WEIGHTS)
-    print(f"Saved phase-two weights to {OUTPUT_WEIGHTS}")
+    print(f"Saved phase-three weights to {OUTPUT_WEIGHTS}")
 
 
 if __name__ == "__main__":

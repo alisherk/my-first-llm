@@ -1,37 +1,65 @@
-"""Measure the saved model's loss on the full pretraining validation split."""
-
 import math
 from pathlib import Path
 
+import tiktoken
 import torch
 
 from src.model.config import MODEL_CONFIG
 from src.model.main import LLM
-from src.pretraining.training_code.pretrain_phase_one import (
-    BATCH_SIZE,
-    MAX_LENGTH,
-    TEXT_DIR,
-    tokenizer,
-)
 from src.pretraining.training_code.utils import create_subset_loaders
 from src.training.loss_utils import calculate_data_loader_loss
 
-VALIDATION_TEXT_DIR = TEXT_DIR
-WEIGHTS_PATH = Path(__file__).resolve().parent / "alisher_net_model_weights.pth"
+PHASE_ONE_DIR = (
+    Path(__file__).resolve().parent.parent
+    / "gutenberg"
+    / "data"
+    / "archive"
+    / "phase_one"
+    / "text"
+)
+PHASE_TWO_DIR = Path(__file__).resolve().parent.parent / "gutenberg" / "data" / "text"
+
+
+PHASE_ONE_WEIGHTS_PATH = (
+    Path(__file__).resolve().parent / "alisher_net_phase_one_weights.pth"
+)
+PHASE_TWO_WEIGHTS_PATH = (
+    Path(__file__).resolve().parent / "alisher_net_phase_two_weights.pth"
+)
+
+BATCH_SIZE = 2
+tokenizer = tiktoken.get_encoding("gpt2")
+
+"""
+Evaluation so far: 
+┌──────────────────────────┬───────────┬────────┬────────────┐
+│ Validation books         │ Weights   │ Loss   │ Perplexity │
+├──────────────────────────┼───────────┼────────┼────────────┤
+│ Phase-two books          │ Phase one │ 4.6076 │ 100.24     │
+├──────────────────────────┼───────────┼────────┼────────────┤
+│ Phase-two books          │ Phase two │ 4.1774 │ 65.20      │
+├──────────────────────────┼───────────┼────────┼────────────┤
+│ Archived phase-one books │ Phase one │ 3.9457 │ 51.71      │
+├──────────────────────────┼───────────┼────────┼────────────┤
+│ Archived phase-one books │ Phase two │ 3.8899 │ 48.91      │
+└──────────────────────────┴───────────┴────────┴────────────┘
+"""
 
 
 def main() -> None:
     training_loader, validation_loader = create_subset_loaders(
         tokenizer=tokenizer,
-        max_length=MAX_LENGTH,
+        max_length=MODEL_CONFIG["context_length"],
         batch_size=BATCH_SIZE,
-        text_dir=VALIDATION_TEXT_DIR,
+        text_dir=PHASE_ONE_DIR,
     )
     del training_loader
 
     device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
     model = LLM(MODEL_CONFIG).to(device)
-    model.load_state_dict(torch.load(WEIGHTS_PATH, map_location=device, weights_only=True))
+    model.load_state_dict(
+        torch.load(PHASE_TWO_WEIGHTS_PATH, map_location=device, weights_only=True)
+    )
     model.eval()
 
     print(
@@ -39,8 +67,8 @@ def main() -> None:
         f"in {len(validation_loader):,} batches on {device}.",
         flush=True,
     )
-    print(f"Validation text: {VALIDATION_TEXT_DIR}", flush=True)
-    print(f"Model weights: {WEIGHTS_PATH}", flush=True)
+    print(f"Validation text: {PHASE_ONE_DIR}", flush=True)
+    print(f"Model weights: {PHASE_TWO_WEIGHTS_PATH}", flush=True)
     with torch.inference_mode():
         validation_loss = calculate_data_loader_loss(validation_loader, model, device)
 
