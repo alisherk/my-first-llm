@@ -30,5 +30,4 @@ combined_transformed_x = combined_matrix @ x
 """
 tensor([-1,  1])
 """
-
 # as expected, applying the combined transformation gives the same result as applying the transformations individually

@@ -95,6 +95,8 @@ $$
 
 The first column represents \(i'\), and the second column represents \(j'\).
 
+![Linear transformation in 2D](./visuals/linear_transform.jpeg)
+
 A matrix is a coordinate-based description of a linear transformation. Its columns tell us where the coordinate basis vectors go, and matrix multiplication uses the input coordinates to form the corresponding combination of those transformed basis vectors.
 
 ## Representing a transformation with a matrix
@@ -319,44 +321,156 @@ Now if we have some vector [x, y], we can apply transformations by first rotatio
 
 So we can conclude that a matrix is a coordinate-based description of a linear transformation. Its columns tell us where the coordinate basis vectors go, and matrix multiplication uses the input coordinates to form the corresponding combination of those transformed basis vectors.
 
-# Linear transformation in 3d space can be represented by basis vectors
+# Representing a 3D linear transformation with basis vectors
 
-In 3D space, we have three basis vectors: i hat, j hat, and k hat:
-i = [1, 0, -1]
-j = [1, 1, 0]
-k = [1, 0, 1]
+In 3D, the standard coordinate basis vectors are:
 
-or in matrix form:
-[i j k] = [
-    [1, 1, 1],
-    [0, 1, 0],
-    [-1, 0, 1]
-]
+$$
+i =
+\begin{bmatrix}
+1 \\ 0 \\ 0
+\end{bmatrix},
+\qquad
+j =
+\begin{bmatrix}
+0 \\ 1 \\ 0
+\end{bmatrix},
+\qquad
+k =
+\begin{bmatrix}
+0 \\ 0 \\ 1
+\end{bmatrix}
+$$
 
-now lets consider the transformation that rotates space 90 degrees clockwise around y axis. The rotation will affect the i and k basis vectors while j remains unchanged:
-https://www.youtube.com/watch?v=rHLEWRxRGiM&list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab&index=5
+Every vector can be written as a linear combination of these basis vectors:
 
-i' = [0, 0, -1]
-j' = [0, 1, 0]
-k' = [-1, 0, 0]
+$$
+v =
+\begin{bmatrix}
+x \\ y \\ z
+\end{bmatrix}
+= xi + yj + zk
+$$
 
-This rotation transormation can be described by the matrix formed by the new basis vectors:
-[i' j' k'] = [
-    [0, 0, -1],
-    [0, 1, 0],
-    [-1, 0, 0]
-]
+![3D coordinate system](./visuals/3d_coord_system.jpeg)
 
-formula for linear transformation in 3D:
-v' = [x, y, z] = xi + yj + zk
+As in 2D, a linear transformation is completely determined once we know where
+\(i\), \(j\), and \(k\) land.
 
-[
- 0, 1, 2,
- 3, 4, 5,   [x, y, z] = x[0, 3, 6] + y[1, 4, 7] + z[2, 5, 8]
- 6, 7, 8
-]
+## Example: a 90-degree rotation around the y-axis
 
-# what is the determinant of the linear transformation
+Using the right-hand rule, the rotation matrix for an angle \(\theta\) around
+the y-axis is:
+
+$$
+R_y(\theta) =
+\begin{bmatrix}
+\cos\theta & 0 & \sin\theta \\
+0 & 1 & 0 \\
+-\sin\theta & 0 & \cos\theta
+\end{bmatrix}
+$$
+
+For a 90-degree clockwise rotation, viewed as a negative 90-degree
+right-hand-rule rotation:
+
+$$
+R_y(-90^\circ) =
+\begin{bmatrix}
+0 & 0 & -1 \\
+0 & 1 & 0 \\
+1 & 0 & 0
+\end{bmatrix}
+$$
+
+The basis vectors become:
+
+$$
+i' =
+\begin{bmatrix}
+0 \\ 0 \\ 1
+\end{bmatrix},
+\qquad
+j' =
+\begin{bmatrix}
+0 \\ 1 \\ 0
+\end{bmatrix},
+\qquad
+k' =
+\begin{bmatrix}
+-1 \\ 0 \\ 0
+\end{bmatrix}
+$$
+
+Notice that the y-axis basis vector does not change, while the x and z basis
+vectors exchange their directions.
+
+Place these transformed basis vectors as the columns of the transformation
+matrix:
+
+$$
+A =
+\begin{bmatrix}
+i' & j' & k'
+\end{bmatrix}
+=
+\begin{bmatrix}
+0 & 0 & -1 \\
+0 & 1 & 0 \\
+1 & 0 & 0
+\end{bmatrix}
+$$
+
+To transform a vector, combine the transformed basis vectors using its
+original coordinates:
+
+$$
+A
+\begin{bmatrix}
+x \\ y \\ z
+\end{bmatrix}
+=
+x
+\begin{bmatrix}
+0 \\ 0 \\ 1
+\end{bmatrix}
++
+y
+\begin{bmatrix}
+0 \\ 1 \\ 0
+\end{bmatrix}
++
+z
+\begin{bmatrix}
+-1 \\ 0 \\ 0
+\end{bmatrix}
+=
+\begin{bmatrix}
+-z \\ y \\ x
+\end{bmatrix}
+$$
+
+For example, \([2,3,4]\) maps to:
+
+$$
+A
+\begin{bmatrix}
+2 \\ 3 \\ 4
+\end{bmatrix}
+=
+\begin{bmatrix}
+-4 \\ 3 \\ 2
+\end{bmatrix}
+$$
+
+The key pattern in 3D is the same as in 2D:
+
+- Each **column** of a matrix is the destination of one basis vector.
+- Multiplying the matrix by a vector produces a linear combination of those
+  columns.
+- Matrix multiplication represents composition of transformations.
+
+# What is the determinant of the linear transformation
 What does determinant of a linear transformation represent?
 
 The determinant of a linear transformation represent the area scaling factor (in 2D) or volume scaling factor (in 3D) of the transformation. It tells us how the transformation stretches or compresses space. A positive determinant indicates that the orientation is preserved, while a negative determinant indicates that the orientation is reversed.
