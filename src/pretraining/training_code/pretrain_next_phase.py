@@ -26,6 +26,21 @@ EVAL_FREQ = 100
 EVAL_ITER = 5
 CHECKPOINT_FREQ = 500
 
+"""
+Validation results so far for different phases of training
+| ─────────────────────────┬───────────┬────────┬────────────┐
+│ Validation books         │ Weights   │ Loss   │ Perplexity │
+├──────────────────────────┼───────────┼────────┼────────────┤
+│ Phase-two books          │ Phase one │ 4.6076 │ 100.24     │
+├──────────────────────────┼───────────┼────────┼────────────┤
+│ Phase-two books          │ Phase two │ 4.1774 │ 65.20      │
+├──────────────────────────┼───────────┼────────┼────────────┤
+│ Archived phase-one books │ Phase one │ 3.9457 │ 51.71      │
+├──────────────────────────┼───────────┼────────┼────────────┤
+│ Archived phase-one books │ Phase two │ 3.8899 │ 48.91      │
+└──────────────────────────┴───────────┴────────┴────────────┘
+"""
+
 
 def main() -> None:
     if OUTPUT_WEIGHTS.exists():
@@ -51,7 +66,7 @@ def main() -> None:
         text_dir=TEXT_DIR,
     )
     validation_eval_loader = create_validation_eval_loader(
-        validation_loader, batch_size=BATCH_SIZE, eval_iter=EVAL_ITER
+        validation_loader, batch_size=BATCH_SIZE, sample_size=BATCH_SIZE * EVAL_ITER
     )
     print(f"Loaded weights from {source_weights}")
     print(

@@ -371,8 +371,7 @@ R_y(\theta) =
 \end{bmatrix}
 $$
 
-For a 90-degree clockwise rotation, viewed as a negative 90-degree
-right-hand-rule rotation:
+For a 90-degree clockwise rotation, viewed as a negative 90-degree clockwise rotation where i hat ends up on k hat and k-hat ends up on -i hat:
 
 $$
 R_y(-90^\circ) =
@@ -404,6 +403,8 @@ $$
 
 Notice that the y-axis basis vector does not change, while the x and z basis
 vectors exchange their directions.
+
+![3D coordinate system](./visuals/90_degree_rotation.jpeg)
 
 Place these transformed basis vectors as the columns of the transformation
 matrix:

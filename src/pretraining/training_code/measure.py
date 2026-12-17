@@ -27,6 +27,10 @@ PHASE_TWO_WEIGHTS_PATH = (
     Path(__file__).resolve().parent / "alisher_net_phase_two_weights.pth"
 )
 
+PHASE_THREE_WEIGHTS_PATH = (
+    Path(__file__).resolve().parent / "alisher_net_phase_three_weights.pth"
+)
+
 BATCH_SIZE = 2
 tokenizer = tiktoken.get_encoding("gpt2")
 
@@ -58,7 +62,7 @@ def main() -> None:
     device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
     model = LLM(MODEL_CONFIG).to(device)
     model.load_state_dict(
-        torch.load(PHASE_TWO_WEIGHTS_PATH, map_location=device, weights_only=True)
+        torch.load(PHASE_THREE_WEIGHTS_PATH, map_location=device, weights_only=True)
     )
     model.eval()
 
@@ -68,7 +72,7 @@ def main() -> None:
         flush=True,
     )
     print(f"Validation text: {PHASE_ONE_DIR}", flush=True)
-    print(f"Model weights: {PHASE_TWO_WEIGHTS_PATH}", flush=True)
+    print(f"Model weights: {PHASE_THREE_WEIGHTS_PATH}", flush=True)
     with torch.inference_mode():
         validation_loss = calculate_data_loader_loss(validation_loader, model, device)
 

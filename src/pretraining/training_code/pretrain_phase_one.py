@@ -36,7 +36,7 @@ def main() -> None:
         text_dir=TEXT_DIR,
     )
     validation_eval_loader = create_validation_eval_loader(
-        validation_loader, batch_size=BATCH_SIZE, eval_iter=EVAL_ITER
+        validation_loader, batch_size=BATCH_SIZE, sample_size=BATCH_SIZE * EVAL_ITER
     )
     print(
         f"Training: {len(training_loader.dataset)} sequences, {len(training_loader)} batches"

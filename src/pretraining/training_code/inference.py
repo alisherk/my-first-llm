@@ -11,7 +11,7 @@ device = torch.device("mps")
 tokenizer = tiktoken.get_encoding("gpt2")
 
 model = LLM(MODEL_CONFIG).to(device)
-file_name= "alisher_net_phase_two_weights.pth"
+file_name= "alisher_net_phase_three_weights.pth"
 file_path = Path(__file__).resolve().parent / file_name
 
 model.load_state_dict(
@@ -19,7 +19,7 @@ model.load_state_dict(
 )
 model.eval()
 
-input_ids = text_to_token_ids("To be or not to", tokenizer).to(device)
+input_ids = text_to_token_ids("Hello world", tokenizer).to(device)
 output_ids = generate(
     model=model,
     user_input=input_ids,

@@ -73,10 +73,30 @@ def create_subset_loaders(
 
 
 def create_validation_eval_loader(
-    validation_loader: DataLoader, batch_size: int, eval_iter: int
+    validation_loader: DataLoader, batch_size: int = 2, sample_size: int = 10,
 ) -> DataLoader:
+    if sample_size <= 0:
+        raise ValueError("sample_size must be positive")
+
     dataset = validation_loader.dataset
-    sample_count = min(len(dataset), batch_size * eval_iter)
+    sample_count = min(len(dataset), sample_size)
+
+    """
+    Midpoint sampling
+
+    index = (2 * i + 1) * N // (2 * n)
+    
+    N=dataset-size
+    n=sample count (capped at the dataset size)
+    i-sample index ranging from 0 to n-1
+    2* must be applied to both the numerator and the denominator in the formula to get equally spaced midpoints.
+
+    Dataset size: 100; sample-size: 10 we get the following midpoints:
+
+    bin:    0-9  10-19  20-29  30-39  40-49  50-59  60-69  70-79  80-89  90-99
+    idx:     5     15     25     35     45     55     65     75     85     95
+    """
+
     indices = [
         (2 * index + 1) * len(dataset) // (2 * sample_count)
         for index in range(sample_count)
@@ -88,7 +108,11 @@ def save_weights(model: nn.Module, path: Path, *, overwrite: bool = True) -> Non
     temporary_path = None
     try:
         with tempfile.NamedTemporaryFile(
-            mode="wb", prefix=f".{path.stem}.", suffix=".tmp", dir=path.parent, delete=False
+            mode="wb",
+            prefix=f".{path.stem}.",
+            suffix=".tmp",
+            dir=path.parent,
+            delete=False,
         ) as file:
             temporary_path = Path(file.name)
             torch.save(model.state_dict(), file)
