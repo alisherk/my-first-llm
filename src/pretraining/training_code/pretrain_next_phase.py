@@ -14,37 +14,22 @@ from src.training.train_utils import train_model
 
 tokenizer = tiktoken.get_encoding("gpt2")
 WEIGHTS_DIR = Path(__file__).resolve().parent
-SOURCE_WEIGHTS = WEIGHTS_DIR / "alisher_net_phase_two_weights.pth"
-OUTPUT_WEIGHTS = WEIGHTS_DIR / "alisher_net_phase_three_weights.pth"
-CHECKPOINT_WEIGHTS = WEIGHTS_DIR / "alisher_net_phase_three_checkpoint.pth"
+SOURCE_WEIGHTS = WEIGHTS_DIR / "alisher_net_phase_three_weights.pth"
+OUTPUT_WEIGHTS = WEIGHTS_DIR / "alisher_net_phase_four_weights.pth"
+CHECKPOINT_WEIGHTS = WEIGHTS_DIR / "alisher_net_phase_four_checkpoint.pth"
 TEXT_DIR = WEIGHTS_DIR.parent / "gutenberg" / "data" / "text"
-NUM_EPOCHS = 2
+NUM_EPOCHS = 3
 BATCH_SIZE = 2
 INITIAL_LR = 0.000003
 PEAK_LR = 0.00003
 EVAL_FREQ = 100
-EVAL_ITER = 5
-CHECKPOINT_FREQ = 500
-
-"""
-Validation results so far for different phases of training
-| ─────────────────────────┬───────────┬────────┬────────────┐
-│ Validation books         │ Weights   │ Loss   │ Perplexity │
-├──────────────────────────┼───────────┼────────┼────────────┤
-│ Phase-two books          │ Phase one │ 4.6076 │ 100.24     │
-├──────────────────────────┼───────────┼────────┼────────────┤
-│ Phase-two books          │ Phase two │ 4.1774 │ 65.20      │
-├──────────────────────────┼───────────┼────────┼────────────┤
-│ Archived phase-one books │ Phase one │ 3.9457 │ 51.71      │
-├──────────────────────────┼───────────┼────────┼────────────┤
-│ Archived phase-one books │ Phase two │ 3.8899 │ 48.91      │
-└──────────────────────────┴───────────┴────────┴────────────┘
-"""
+EVAL_ITER = 10
+CHECKPOINT_FREQ = 1000
 
 
 def main() -> None:
     if OUTPUT_WEIGHTS.exists():
-        raise FileExistsError(f"Phase-two output already exists: {OUTPUT_WEIGHTS}")
+        raise FileExistsError(f"Phase-four output already exists: {OUTPUT_WEIGHTS}")
     
     resuming = CHECKPOINT_WEIGHTS.exists()
     source_weights = CHECKPOINT_WEIGHTS if resuming else SOURCE_WEIGHTS
@@ -108,8 +93,8 @@ def main() -> None:
         step_callback=save_checkpoint,
     )
 
-    save_weights(model, OUTPUT_WEIGHTS)
-    print(f"Saved phase-three weights to {OUTPUT_WEIGHTS}")
+    save_weights(model, OUTPUT_WEIGHTS, overwrite=False)
+    print(f"Saved phase-four weights to {OUTPUT_WEIGHTS}")
 
 
 if __name__ == "__main__":

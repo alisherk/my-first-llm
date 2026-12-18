@@ -1,5 +1,27 @@
-# Linear transformations
-A linear transformation is a function between two vector spaces that preserves the operations of vector addition and scalar multiplication.
+# Linear Algebra: A Visual Guide
+
+These notes build an intuition for linear transformations and the linear-algebra
+ideas used in machine learning.
+
+## Contents
+
+1. [Linear transformations](#linear-transformations)
+2. [Matrices and basis vectors](#representing-a-transformation-with-a-matrix)
+3. [Composition](#composition-of-a-rotation-and-shear)
+4. [3D transformations](#representing-a-3d-linear-transformation-with-basis-vectors)
+5. [The determinant](#determinant)
+6. [Linear systems and inverses](#linear-systems-of-equations)
+7. [Rank, column space, and null space](#rank)
+8. [Dot and cross products](#dot-product)
+
+## Linear transformations
+
+A **linear transformation** is a function between vector spaces that preserves
+vector addition and scalar multiplication:
+
+$$
+T(u+v)=T(u)+T(v), \qquad T(cv)=cT(v)
+$$
 When we transform one vector, we move all the vectors in the space in a consistent way that preserves the structure of the vector space. This means that the relative positions and directions of the vectors remain unchanged under the transformation.
 
 This is illustrated in the following video: https://www.youtube.com/watch?v=kYB8IZa5AuE&list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab&index=3
@@ -371,7 +393,9 @@ R_y(\theta) =
 \end{bmatrix}
 $$
 
-For a 90-degree clockwise rotation, viewed as a negative 90-degree clockwise rotation where i hat ends up on k hat and k-hat ends up on -i hat:
+For a rotation of \(-90^\circ\) about the y-axis, \(\hat{i}\) maps to
+\(\hat{k}\) and \(\hat{k}\) maps to \(-\hat{i}\). Using the right-hand rule,
+the matrix is:
 
 $$
 R_y(-90^\circ) =
@@ -464,6 +488,8 @@ A
 \end{bmatrix}
 $$
 
+![Vector after 90-degree rotation](./visuals/vector_after_90_deg_rotation.jpeg)
+
 The key pattern in 3D is the same as in 2D:
 
 - Each **column** of a matrix is the destination of one basis vector.
@@ -471,51 +497,46 @@ The key pattern in 3D is the same as in 2D:
   columns.
 - Matrix multiplication represents composition of transformations.
 
-# What is the determinant of the linear transformation
-What does determinant of a linear transformation represent?
+## Determinant
 
-The determinant of a linear transformation represent the area scaling factor (in 2D) or volume scaling factor (in 3D) of the transformation. It tells us how the transformation stretches or compresses space. A positive determinant indicates that the orientation is preserved, while a negative determinant indicates that the orientation is reversed.
+The determinant describes how a transformation changes area or volume:
 
-Compute determinant by 2d matrix:
+- In 2D, the absolute value of the determinant is the area-scaling factor.
+- In 3D, the absolute value of the determinant is the volume-scaling factor.
+- A positive determinant preserves orientation.
+- A negative determinant reverses orientation.
+- A determinant of zero means the transformation collapses at least one
+  dimension.
 
-For a 2x2 matrix:
-[
-  a, b,
-  c, d
-]
+For a 2-by-2 matrix,
 
-# why determinant matters
+$$
+A =
+\begin{bmatrix}
+a & b \\
+c & d
+\end{bmatrix},
+\qquad
+\det(A)=ad-bc
+$$
 
-The determinant tells us how the linear transformation affects areas (in 2D) or volumes (in 3D). For example:
-- If det = 2 for a 2D transformation, any area will be scaled by a factor of 2.
-- If det = -1 for a 2D transformation, any area will be preserved in size but the orientation will be reversed.
+For example, a determinant of 2 doubles every area, while a determinant of -1
+preserves area but reverses orientation.
 
-what is the formula for computing the determinant?
+### Geometric intuition for a non-zero determinant
 
-For a 2x2 matrix:
-[
-  a, b,
-  c, d
-]
-
-The determinant is given by:
-det = ad - bc
-
-# Under the light of visual linear transformations, we will look at:
-- inverse matrices
-- column space
-- rank
-- null space
-
-# What is a linear system of equations https://www.youtube.com/watch?v=uQhTuRlWMxw&list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab&index=7
-### Geometric Intuition of a Non-Zero Determinant
-Let’s assume a linear transformation has a **non-zero determinant** (det(A) != 0).
+If \(\det(A)\neq 0\), the transformation does not collapse space into a lower
+dimension.
 
 * **Space Preservation:** This means the transformation does not collapse space into a lower dimension (e.g., squishing a 2D plane into a 1D line, or a 3D volume into a 2D flat plane).
 * **Area/Volume Scaling:** The value of the determinant tells us exactly how much area (in 2D) or volume (in 3D) is scaled by the transformation. Even if the space is stretched or compressed, a non-zero value guarantees that regions still maintain a non-zero area or volume.
 * **Invertibility:** Because the space isn't collapsed, the transformation is **invertible**. There exists an inverse transformation that can perfectly undo or reverse its effect.
 
-A linear system of equations is a collection of one or more linear equations involving the same set of variables.
+## Linear systems of equations
+
+A linear system of equations is a collection of one or more linear equations
+involving the same set of variables. A visual introduction:
+https://www.youtube.com/watch?v=uQhTuRlWMxw&list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab&index=7
 
 6x - 3y + 2z = 7 =>  x, y, z are unknown variables
 
@@ -535,13 +556,14 @@ A           x          v
 
 A * x' = v'
 
-Inverse transformation refers to finding a matrix that reverses the effect of the original transformation. If A is the matrix representing the linear transformation, then the inverse transformation is represented by A^(-1).
+An inverse transformation reverses the effect of the original transformation.
+If \(A\) is invertible, its inverse is written \(A^{-1}\):
 
-so A-1 * A = [1, 0, 0,
-              0, 1, 0,
-              0, 0, 1]
+$$
+A^{-1}A=AA^{-1}=I
+$$
 
-transformation that does nothing, i.e., the identity transformation.
+Here \(I\) is the identity transformation, which leaves every vector unchanged.
 
 
 Lets start with a simple example of a 2x2 matrix to solve a system of linear equations:
@@ -610,26 +632,31 @@ x = A^-1 * v
   print(x)
 ```
 
-Let's apply our knowledge why finding x is so important and what is this x really in ML. In machine learning, x often represents the input features, and v represents the output or target. Finding x from v using the inverse of the transformation matrix A helps us understand how the input features contribute to the output.
+In machine learning, solving \(Ax=b\) means recovering an input or parameter
+vector when the matrix and observed result are known. This direct inverse
+example is most useful for understanding the geometry. In practice, a weight
+matrix is often rectangular or singular, and systems are usually solved with
+least squares or training algorithms rather than an explicit inverse.
 
-Matrix A is the machine (weights), x is what you feed into the machine, and v is what the machine spits out at the end.
-
-When you solve the linear system Ax = v, you are looking at the baked cake v, you know exactly how the oven works (A), and you are trying to guess backward to find the exact recipe of raw ingredients x that was put inside in the first place.
+An analogy: \(A\) is the transformation (or weight matrix), \(x\) is the input
+(or recipe), and \(b\) is the result. Solving \(Ax=b\) asks which input could
+produce the observed result.
 
 Here is a simple view of how a language model can answer a question:
 
 Step 1: Turn text into tokens
 The computer doesn't read the letters. It breaks your sentence into tokens and converts them into a combined high-dimensional input vector x
 
-Step 2: Passing Through the Frozen Matrix Machine (A)
-The model applies a series of transformations using its learned weight matrix to process the input vector x and capture the context of the question.
+Step 2: Passing through the model
+The model applies learned weight matrices plus nonlinear activation functions
+to process the input vector \(x\) and capture context.
 
 Step 3: Arriving at the Destination Vector (v)
 After bouncing through all the layers, the final linear transformation spits out the destination vector v.
 
-### What is Rank? (The Simple Intuition)
-Think of the **rank** of a matrix as the **dimension of the output space** after the transformation does its work. It tells you whether the matrix preserves your space or squishes it flat.
-The word rank means the number of dimensions in the output space.
+## Rank
+The **rank** of a matrix is the dimension of its output space, or the number
+of independent dimensions that survive the transformation.
 
 For a 2D transformation using a 2 by 2 matrix:
 * **Rank 2:** Space is fully preserved. The plane stays two-dimensional, and you can move in any direction.
@@ -640,11 +667,26 @@ For a 2D transformation using a 2 by 2 matrix:
 * If the determinant is not zero, the matrix has full rank (rank 2 for a 2 by 2 matrix). Space did not collapse, and you can undo the transformation.
 * If the determinant is zero, the matrix has lower rank (rank 1 or 0). Space collapsed, information was lost, and you cannot undo the transformation because no inverse matrix exists.
 
+### Column space
 
-### What is Null Space? (The Simple Intuition)
-The null space of a matrix is the set of all input vectors that become zero after the transformation.
-It is the space of all vectors that become null (zero) after the transformation because they land on the zero vector.
-Think of it as the part of the input space that gets collapsed to zero.
+The **column space** is the set of all vectors that \(A\) can produce:
+
+$$
+\operatorname{Col}(A)=\{Ax : x\in\mathbb{R}^n\}
+$$
+
+It is also the span of the matrix's column vectors. Rank is the dimension of
+the column space.
+
+## Null space
+
+The **null space** of a matrix is the set of input vectors that become zero:
+
+$$
+\operatorname{Nul}(A)=\{x : Ax=0\}
+$$
+
+It represents the directions that the transformation collapses.
 
 #### The Law of Conservation of Dimensions (Rank-Nullity Theorem)
 There is a balance between rank, which counts the dimensions that remain, and null space dimension, which counts the dimensions that collapse to zero.
@@ -660,21 +702,32 @@ For a 2D space using a 2 by 2 matrix:
 If the null space contains more than just the zero vector, information was lost. Different input vectors can map to the same output, so the transformation cannot be reversed uniquely. A matrix with a null space dimension of at least 1 does not have an inverse.
 
 
-#### Dot product
-The dot product is the ultimate mathematical tool for checking alignment and compatibility.
-Geometrically, you can think of it using three simple steps:
-- The Setup: You place two arrows so they start at the exact same point.
-- The Shadow: You shine a light straight down from the tip of the first arrow onto the second arrow. This casts a shadow.
-- The Score: You multiply the length of that shadow by the total length of the second arrow.
+## Dot product
 
-The resulting number is your final score, which tells you how well aligned they are:
-- High Positive Score: The arrows are pointing in mostly the same direction. The shadow is long. In an LLM, this means two words share a very close contextual meaning (like "apple" and "pear").
-- Zero Score: The arrows are perfectly perpendicular, standing at a 90-degree angle. The shadow completely disappears into a single dot at the origin. They share zero direction, meaning they lie in each other's null space. In an LLM, this means the words are completely irrelevant to each other (like "apple" and "quantum physics").
-- Negative Score: The arrows are pointing in opposite directions. The shadow falls backward. They are working against each other.
+For vectors \(v,w\),
 
-#### Cross Product
-The cross product is a way to find a vector that is perpendicular to two given vectors in 3D space.
-v` * w` = area of the parallelogram formed by v and w
+$$
+v\cdot w=\sum_i v_iw_i=\|v\|\|w\|\cos\theta
+$$
+
+It measures alignment and projection:
+
+- Positive: the vectors have similar directions.
+- Zero: the vectors are orthogonal.
+- Negative: the vectors have opposing directions.
+
+The dot product is often used to compare embeddings. A zero dot product means
+the embedding vectors are orthogonal in the chosen geometry; it does not by
+itself prove that the words or concepts are completely unrelated.
+
+## Cross product
+
+For two vectors \(v,w\) in 3D, the cross product \(v\times w\) is perpendicular
+to both vectors. Its magnitude is the area of the parallelogram they span:
+
+$$
+\|v\times w\|=\|v\|\|w\|\sin\theta
+$$
 
 [THE PHILOSOPHY]
 "Linear algebra is the art of manipulating objects in space so that

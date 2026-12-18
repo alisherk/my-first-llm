@@ -36,17 +36,20 @@ tokenizer = tiktoken.get_encoding("gpt2")
 
 """
 Evaluation so far: 
-┌──────────────────────────┬───────────┬────────┬────────────┐
-│ Validation books         │ Weights   │ Loss   │ Perplexity │
-├──────────────────────────┼───────────┼────────┼────────────┤
-│ Phase-two books          │ Phase one │ 4.6076 │ 100.24     │
-├──────────────────────────┼───────────┼────────┼────────────┤
-│ Phase-two books          │ Phase two │ 4.1774 │ 65.20      │
-├──────────────────────────┼───────────┼────────┼────────────┤
-│ Archived phase-one books │ Phase one │ 3.9457 │ 51.71      │
-├──────────────────────────┼───────────┼────────┼────────────┤
-│ Archived phase-one books │ Phase two │ 3.8899 │ 48.91      │
-└──────────────────────────┴───────────┴────────┴────────────┘
+┌──────────────────────────┬─────────────┬────────┬────────────┐
+│ Validation books         │ Weights     │ Loss   │ Perplexity │
+├──────────────────────────┼─────────────┼────────┼────────────┤
+│ Phase-two books          │ Phase one   │ 4.6076 │ 100.24     │
+│ Phase-two books          │ Phase two   │ 4.1774 │ 65.20      │
+│ Archived phase-one books │ Phase one   │ 3.9457 │ 51.71      │
+│ Archived phase-one books │ Phase two   │ 3.8899 │ 48.91      │
+│ Archived phase-one books │ Phase three │ 3.8995 │ 49.38      │
+│ Phase-three mixed books  │ Phase two   │ 4.0658 │ 58.31      │
+│ Phase-three mixed books  │ Phase three │ 3.8211 │ 45.65      │
+└──────────────────────────┴─────────────┴────────┴────────────┘
+
+Phase three improved on the current mixed set versus phase two, while
+loss on the archived phase-one set increased slightly.
 """
 
 
@@ -62,7 +65,7 @@ def main() -> None:
     device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
     model = LLM(MODEL_CONFIG).to(device)
     model.load_state_dict(
-        torch.load(PHASE_THREE_WEIGHTS_PATH, map_location=device, weights_only=True)
+        torch.load(PHASE_TWO_WEIGHTS_PATH, map_location=device, weights_only=True)
     )
     model.eval()
 
@@ -72,7 +75,7 @@ def main() -> None:
         flush=True,
     )
     print(f"Validation text: {PHASE_ONE_DIR}", flush=True)
-    print(f"Model weights: {PHASE_THREE_WEIGHTS_PATH}", flush=True)
+    print(f"Model weights: {PHASE_TWO_WEIGHTS_PATH}", flush=True)
     with torch.inference_mode():
         validation_loss = calculate_data_loader_loss(validation_loader, model, device)
 
