@@ -499,14 +499,7 @@ The key pattern in 3D is the same as in 2D:
 
 ## Determinant
 
-The determinant describes how a transformation changes area or volume:
-
-- In 2D, the absolute value of the determinant is the area-scaling factor.
-- In 3D, the absolute value of the determinant is the volume-scaling factor.
-- A positive determinant preserves orientation.
-- A negative determinant reverses orientation.
-- A determinant of zero means the transformation collapses at least one
-  dimension.
+The determinant measures how a linear transformation $T(\mathbf{x}) = A\mathbf{x}$ scales area (in 2D), volume (in 3D), or hypervolume (in nD), along with whether it flips orientation. Magnitude ($\lvert \det(A) \rvert$): Scaling factor for area in 2D or volume in 3D. det(A) > 0: Preserves orientation (e.g., rotations, uniform scaling). det(A) < 0: Reverses orientation (includes a reflection, e.g., flipping a 2D plane like a mirror image or a 3D right-handed frame into a left-handed one or inverting the coordinate system so that jhat is after ihat). Zero ($\det(A) = 0$): Collapses at least one dimension (e.g., 2D $\to$ 1D line or 0D point; 3D $\to$ 2D plane, line, or point).
 
 For a 2-by-2 matrix,
 
@@ -525,7 +518,7 @@ preserves area but reverses orientation.
 
 ### Geometric intuition for a non-zero determinant
 
-If \(\det(A)\neq 0\), the transformation does not collapse space into a lower
+If determinant is non-zero, the transformation does not collapse space into a lower
 dimension.
 
 * **Space Preservation:** This means the transformation does not collapse space into a lower dimension (e.g., squishing a 2D plane into a 1D line, or a 3D volume into a 2D flat plane).

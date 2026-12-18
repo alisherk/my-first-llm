@@ -39,17 +39,23 @@ Evaluation so far:
 ┌──────────────────────────┬─────────────┬────────┬────────────┐
 │ Validation books         │ Weights     │ Loss   │ Perplexity │
 ├──────────────────────────┼─────────────┼────────┼────────────┤
-│ Phase-two books          │ Phase one   │ 4.6076 │ 100.24     │
-│ Phase-two books          │ Phase two   │ 4.1774 │ 65.20      │
+│ Archived phase-two books │ Phase one   │ 4.6076 │ 100.24     │
+│ Archived phase-two books │ Phase two   │ 4.1774 │ 65.20      │
+│ Archived phase-two books │ Phase three │ 4.2581 │ 70.68      │
+│ Archived phase-two books │ Phase four  │ 4.2680 │ 71.38      │
 │ Archived phase-one books │ Phase one   │ 3.9457 │ 51.71      │
 │ Archived phase-one books │ Phase two   │ 3.8899 │ 48.91      │
 │ Archived phase-one books │ Phase three │ 3.8995 │ 49.38      │
+│ Archived phase-one books │ Phase four  │ 3.9226 │ 50.53      │
 │ Phase-three mixed books  │ Phase two   │ 4.0658 │ 58.31      │
 │ Phase-three mixed books  │ Phase three │ 3.8211 │ 45.65      │
+│ Phase-three mixed books  │ Phase four  │ 3.8377 │ 46.42      │
+│ Phase-four mixed books   │ Phase three │ 3.8352 │ 46.30      │
+│ Phase-four mixed books   │ Phase four  │ 3.6266 │ 37.59      │
 └──────────────────────────┴─────────────┴────────┴────────────┘
 
-Phase three improved on the current mixed set versus phase two, while
-loss on the archived phase-one set increased slightly.
+Phase four improved on its mixed validation set versus phase three,
+while loss increased slightly on each of the three archived sets.
 """
 
 
