@@ -35,27 +35,41 @@ BATCH_SIZE = 2
 tokenizer = tiktoken.get_encoding("gpt2")
 
 """
-Evaluation so far: 
-┌──────────────────────────┬─────────────┬────────┬────────────┐
-│ Validation books         │ Weights     │ Loss   │ Perplexity │
-├──────────────────────────┼─────────────┼────────┼────────────┤
-│ Archived phase-two books │ Phase one   │ 4.6076 │ 100.24     │
-│ Archived phase-two books │ Phase two   │ 4.1774 │ 65.20      │
-│ Archived phase-two books │ Phase three │ 4.2581 │ 70.68      │
-│ Archived phase-two books │ Phase four  │ 4.2680 │ 71.38      │
-│ Archived phase-one books │ Phase one   │ 3.9457 │ 51.71      │
-│ Archived phase-one books │ Phase two   │ 3.8899 │ 48.91      │
-│ Archived phase-one books │ Phase three │ 3.8995 │ 49.38      │
-│ Archived phase-one books │ Phase four  │ 3.9226 │ 50.53      │
-│ Phase-three mixed books  │ Phase two   │ 4.0658 │ 58.31      │
-│ Phase-three mixed books  │ Phase three │ 3.8211 │ 45.65      │
-│ Phase-three mixed books  │ Phase four  │ 3.8377 │ 46.42      │
-│ Phase-four mixed books   │ Phase three │ 3.8352 │ 46.30      │
-│ Phase-four mixed books   │ Phase four  │ 3.6266 │ 37.59      │
-└──────────────────────────┴─────────────┴────────┴────────────┘
+┌──────────────────────────┬─────────────┬─────────┬────────────┐
+│ Validation set           │ Weights     │ Loss    │ Perplexity │
+├──────────────────────────┼─────────────┼─────────┼────────────┤
+│ Archived phase-two books │ Phase one   │  4.6076 │ 100.24     │
+│ Archived phase-two books │ Phase two   │  4.1774 │ 65.20      │
+│ Archived phase-two books │ Phase three │  4.2581 │ 70.68      │
+│ Archived phase-two books │ Phase four  │  4.2680 │ 71.38      │
+│ Archived phase-two books │ Phase five  │  4.3750 │ 79.44      │
+│ Archived phase-two books │ Phase six   │  4.3955 │ 81.09      │
+│ Archived phase-one books │ Phase one   │  3.9457 │ 51.71      │
+│ Archived phase-one books │ Phase two   │  3.8899 │ 48.91      │
+│ Archived phase-one books │ Phase three │  3.8995 │ 49.38      │
+│ Archived phase-one books │ Phase four  │  3.9226 │ 50.53      │
+│ Phase-three mixed books  │ Phase two   │  4.0658 │ 58.31      │
+│ Phase-three mixed books  │ Phase three │  3.8211 │ 45.65      │
+│ Phase-three mixed books  │ Phase four  │  3.8377 │ 46.42      │
+│ Phase-three mixed books  │ Phase five  │  3.8906 │ 48.94      │
+│ Phase-three mixed books  │ Phase six   │  3.9076 │ 49.78      │
+│ Phase-four mixed books   │ Phase three │  3.8352 │ 46.30      │
+│ Phase-four mixed books   │ Phase four  │  3.6266 │ 37.59      │
+│ Phase-four mixed books   │ Phase five  │  3.6895 │ 40.03      │
+│ Phase-four mixed books   │ Phase six   │  3.7046 │ 40.63      │
+│ WikiText-2 raw           │ Phase four  │ 11.2034 │ 73376.27   │
+│ WikiText-2 raw           │ Phase five  │  5.3417 │ 208.87     │
+│ WikiText-2 cleaned       │ Phase four  │ 10.0827 │ 23924.78   │
+│ WikiText-2 cleaned       │ Phase five  │  6.1180 │ 453.95     │
+│ WikiText-2 cleaned       │ Phase six   │  5.6635 │ 288.17     │
+└──────────────────────────┴─────────────┴─────────┴────────────┘
 
-Phase four improved on its mixed validation set versus phase three,
-while loss increased slightly on each of the three archived sets.
+Phase five greatly improved on raw WikiText validation versus phase four,
+but loss rose on all three available Gutenberg sets. The 200-step phase-six
+trial improved on cleaned WikiText, with a small increase in Gutenberg loss.
+Raw and cleaned WikiText results are not directly comparable. The phase-one
+archive was unavailable for phase-five and phase-six evaluation. WikiText
+test was not used.
 """
 
 

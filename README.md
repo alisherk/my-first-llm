@@ -29,7 +29,8 @@ for downloading books by ID and choosing a subset size.
 [WikiText](https://huggingface.co/datasets/Salesforce/wikitext) contains
 Wikipedia articles for language modeling. The small `wikitext-2-raw-v1`
 configuration has about 11 MB of training text and separate validation and
-test splits. It is already processed, though some formatting artifacts remain.
+test splits. The larger `wikitext-103-raw-v1` has about 541 MB of training
+text. Both are already processed, though some formatting artifacts remain.
 Review the dataset card's licensing terms before redistributing it.
 
 From the project root, download the splits into the Git-ignored WikiText data
@@ -42,18 +43,44 @@ from pathlib import Path
 
 from datasets import load_dataset
 
-output = Path("src/pretraining/wikitext/data/wikitext-2-raw-v1")
+configuration = "wikitext-2-raw-v1"  # Use "wikitext-103-raw-v1" for the larger set.
+output = Path("src/pretraining/wikitext/data") / configuration
 output.mkdir(parents=True, exist_ok=True)
 paths = {split: output / f"{split}.txt" for split in ("train", "validation", "test")}
 if any(path.exists() for path in paths.values()):
     raise FileExistsError(f"WikiText split files already exist in {output}")
 
-dataset = load_dataset("Salesforce/wikitext", "wikitext-2-raw-v1")
+dataset = load_dataset("Salesforce/wikitext", configuration, streaming=True)
 for split, path in paths.items():
-    path.write_text("\n".join(row["text"] for row in dataset[split]), encoding="utf-8")
+    with path.open("x", encoding="utf-8") as file:
+        for index, row in enumerate(dataset[split]):
+            if index:
+                file.write("\n")
+            file.write(row["text"])
     print(f"Saved {split} to {path}")
 PY
 ```
+
+The two configurations have identical validation and test files, and their
+training data overlaps substantially. A check also found exact long-line
+matches between WikiText-103 training and both held-out splits, so those splits
+are not completely independent of training. Use an additional independent
+evaluation set when assessing generalization.
+
+To create cleaned copies without changing the original files, run:
+
+```sh
+uv run python -m src.pretraining.wikitext.prepare --dataset wikitext-2
+uv run python -m src.pretraining.wikitext.prepare --dataset wikitext-103
+```
+
+Each command writes a separate `wikitext-2-clean-v1` or
+`wikitext-103-clean-v1` directory alongside the raw dataset. The default,
+when `--dataset` is omitted, is WikiText-2. Cleanup streams the files,
+preserves heading text, removes balanced heading markers, reduces consecutive
+blank lines, and normalizes WikiText punctuation artifacts. It refuses to
+overwrite an existing cleaned directory. The test split is cleaned in the
+same way but is not used for training or validation.
 
 The existing Gutenberg loader only looks for `PG*_text.txt` and splits each
 book itself, so it will not automatically train on these files. Instead,
@@ -65,7 +92,7 @@ from pathlib import Path
 from src.model.config import MODEL_CONFIG
 from src.training.data_loader import create_dataloader_v1
 
-data_dir = Path("src/pretraining/wikitext/data/wikitext-2-raw-v1")
+data_dir = Path("src/pretraining/wikitext/data/wikitext-2-clean-v1")
 context_length = MODEL_CONFIG["context_length"]
 training_loader = create_dataloader_v1(
     (data_dir / "train.txt").read_text(encoding="utf-8"),
@@ -83,7 +110,21 @@ Pass these loaders to `train_model`, initializing the model from the desired
 pretrained weights. Keep `test.txt` out of training and model selection for a
 final evaluation. If mixing in Gutenberg replay, use only its original
 training portions, and evaluate on the archived book validation sets too.
-WikiText is not currently integrated into the pretraining script.
+The loader above materializes all sequences in memory; training on the full
+WikiText-103 dataset will need a memory-conscious loader or a bounded subset.
+
+The prepared phase-six trial can be run from the project root:
+
+```sh
+uv run python -m src.pretraining.training_code.pretrain_next_phase
+```
+
+It starts from phase-five weights and trains for 200 batches using a
+deterministic sample of 320 cleaned WikiText training sequences and 80
+Gutenberg training sequences. During training, it samples cleaned WikiText
+validation; it does not use the test split or automatically evaluate archived
+books. It saves separate trial weights and checkpoints. Checkpoint recovery
+restarts the optimizer, learning-rate schedule, and full trial.
 
 To fine-tune GPT-2 medium on instructions, first download the pretrained weights
 with `uv run python -m src.model.llm_weights.load_gpt_weights`, then run:
