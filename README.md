@@ -110,21 +110,28 @@ Pass these loaders to `train_model`, initializing the model from the desired
 pretrained weights. Keep `test.txt` out of training and model selection for a
 final evaluation. If mixing in Gutenberg replay, use only its original
 training portions, and evaluate on the archived book validation sets too.
-The loader above materializes all sequences in memory; training on the full
-WikiText-103 dataset will need a memory-conscious loader or a bounded subset.
+The loader above materializes all sequences in memory. The phase-six script
+instead streams WikiText-103 in chunks, shuffling within a bounded buffer.
 
-The prepared phase-six trial can be run from the project root:
+The full phase-six run can be started or resumed from the project root:
 
 ```sh
 uv run python -m src.pretraining.training_code.pretrain_next_phase
 ```
 
-It starts from phase-five weights and trains for 200 batches using a
-deterministic sample of 320 cleaned WikiText training sequences and 80
-Gutenberg training sequences. During training, it samples cleaned WikiText
-validation; it does not use the test split or automatically evaluate archived
-books. It saves separate trial weights and checkpoints. Checkpoint recovery
-restarts the optimizer, learning-rate schedule, and full trial.
+It starts from phase-five weights and covers all full-length WikiText-103
+training windows. The final window overlaps the preceding window when needed
+to include the end of the file. Gutenberg supplies approximately 30% of
+training sequences; its training windows are reshuffled and reused when
+exhausted. The script first scans WikiText to count the windows, so startup
+takes time. It samples WikiText validation, does not use the test split, and
+does not automatically evaluate archived books.
+
+The full run writes separate `alisher_net_phase_six_full_*` weights and
+checkpoints. Checkpoints include the optimizer, step, and random states. A
+restart re-scans the file and skips completed batches before resuming; it
+refuses to resume if the data or training settings have changed. Checkpoints
+are saved at step 100 and then every 500 steps.
 
 To fine-tune GPT-2 medium on instructions, first download the pretrained weights
 with `uv run python -m src.model.llm_weights.load_gpt_weights`, then run:

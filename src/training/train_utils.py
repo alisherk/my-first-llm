@@ -86,18 +86,29 @@ def train_model(
     warmup_steps: int,
     sample_eos_id: int | None = None,
     step_callback: Callable[[int], None] | None = None,
+    start_step: int = 0,
+    train_eval_loader: DataLoader | None = None,
 ):
+    if start_step < 0 or start_step > num_epochs * len(train_loader):
+        raise ValueError("start_step is outside the training run")
     training_losses, validation_losses, track_tokens_seen = [], [], []
     tokens_seen = 0
-    global_step = -1
+    global_step = start_step - 1
+    skipped_steps = 0
 
     # Each epoch contains roughly 409K batched linear-layer operations and 5,597 optimizer steps.
     # These estimates depend on the number of batches and the model architecture.
     # "Batched" means two sequences are processed together in a single batch.
     for epoch in range(num_epochs):
+        if (epoch + 1) * len(train_loader) <= start_step:
+            skipped_steps += len(train_loader)
+            continue
         model.train()
 
         for input_batch, target_batch in train_loader:
+            if skipped_steps < start_step:
+                skipped_steps += 1
+                continue
             global_step += 1
             if warmup_steps > 0 and global_step < warmup_steps:
                 lr = initial_lr + (peak_lr - initial_lr) * global_step / warmup_steps
@@ -123,12 +134,13 @@ def train_model(
 
             tokens_seen += input_batch.numel() # if batch shape is [2, 256], this would add 512 tokens seen
 
-            if step_callback is not None:
-                step_callback(global_step + 1)
-
             if global_step % eval_freq == 0:
                 train_loss, val_loss = evaluate_model(
-                    model, train_loader, validation_loader, device, eval_iter
+                    model,
+                    train_eval_loader if train_eval_loader is not None else train_loader,
+                    validation_loader,
+                    device,
+                    eval_iter,
                 )
 
                 training_losses.append(train_loss)
@@ -138,6 +150,9 @@ def train_model(
                 print(
                     f"Epoch {epoch}: Global step {global_step}, train loss = {train_loss}, validation loss = {val_loss}"
                 )
+
+            if step_callback is not None:
+                step_callback(global_step + 1)
 
         generate_and_print_sample(
             model, tokenizer, device, start_context=start_context, eos_id=sample_eos_id

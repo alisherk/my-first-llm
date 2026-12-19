@@ -104,7 +104,7 @@ def create_validation_eval_loader(
     return DataLoader(Subset(dataset, indices), batch_size=batch_size, shuffle=False)
 
 
-def save_weights(model: nn.Module, path: Path, *, overwrite: bool = True) -> None:
+def save_payload(payload: object, path: Path, *, overwrite: bool = True) -> None:
     temporary_path = None
     try:
         with tempfile.NamedTemporaryFile(
@@ -115,7 +115,7 @@ def save_weights(model: nn.Module, path: Path, *, overwrite: bool = True) -> Non
             delete=False,
         ) as file:
             temporary_path = Path(file.name)
-            torch.save(model.state_dict(), file)
+            torch.save(payload, file)
         if overwrite:
             temporary_path.replace(path)
         else:
@@ -123,3 +123,7 @@ def save_weights(model: nn.Module, path: Path, *, overwrite: bool = True) -> Non
     finally:
         if temporary_path is not None:
             temporary_path.unlink(missing_ok=True)
+
+
+def save_weights(model: nn.Module, path: Path, *, overwrite: bool = True) -> None:
+    save_payload(model.state_dict(), path, overwrite=overwrite)
