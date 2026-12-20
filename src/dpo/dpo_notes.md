@@ -27,3 +27,11 @@ Quick Symbol Key
 - $\sigma$: The sigmoid function, $\sigma(z) = \frac{1}{1 + e^{-z}}$.
 - $\mathbb{E}$: The expectation (average) taken over all preference pairs in your dataset/batch.
 - $\mathcal{D}$: The dataset of preference pairs $(x, y_w, y_l)$.
+
+## Advantages of DPO
+DPO is a very strong alternative to classic RLHF (PPO). It gives you the same core goal—shifting preferences away from rejected toward chosen relative to $\pi_{\text{ref}}$—with far less engineering overhead.
+
+### Why It Often Wins as an Alternative
+- Much lighter infrastructure: No separate reward model to train, host, or debug, and no critic/value network competing for VRAM.
+- More predictable optimization: Because it behaves like a preference log-likelihood objective rather than an online RL loop, you spend less time fighting policy collapse or reward-model exploitation early on.
+- Fast iteration on custom stacks: As you saw with your PreferenceDataset and collate_dpo wrapper in utils.py, it fits cleanly onto an existing PyTorch SFT checkpoint.
