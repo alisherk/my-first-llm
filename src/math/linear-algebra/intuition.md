@@ -740,29 +740,21 @@ helps explain what a matrix does to a vector.
 
 ## Rank, column space, and null space
 
-The **rank** of a matrix is the number of independent dimensions in its output
-space. Equivalently, it is the dimension of the matrix's column space.
+The rank of a matrix is the dimension of its column space i.e., the number of linearly independent directions those columns span.For an $m \times n$ matrix $A$:
 
-For a 2-by-2 matrix:
+- Entries per column: $m$ (ambient space $\mathbb{R}^m$).
+- Number of column vectors: $n$.
+- Rank: $\dim(\operatorname{Col}(A))$.For $A = \begin{pmatrix} 1 & 2 \\ 2 & 4 \\ 3 & 6 \end{pmatrix}$, there are 2 column vectors in $\mathbb{R}^3$. Because the second is $2\times$ the first, they are linearly dependent and span a 1D line, so $\operatorname{rank}(A) = 1$.
 
-- **Rank 2:** The output can cover the whole plane.
-- **Rank 1:** The output lies on a line.
-- **Rank 0:** Every input maps to the origin; the matrix is the zero matrix.
+Because every column points along the exact same line, so you never unlock a second direction no matter how you combine them.
+For a matrix to have a higher rank, its columns must point in different directions, providing linearly independent vectors that span a larger subspace.
 
-For a square matrix, a non-zero determinant means full rank and invertibility.
-A zero determinant means the rank is smaller than the number of rows and
-columns, so the transformation loses at least one dimension.
 
 ### Column space
 
-For an M*N matrix $A$ (with M rows and N columns), the **column space** is the set of outputs
-that can be produced by multiplying A by an input vector:
+Rank is dictated by the column space, meaning the dimensions that can form linearly independent column vectors. The more linearly independent columns you have, the higher the rank of the matrix.
 
-$$
-\operatorname{Col}(A)=\{A\mathbf{x}:\mathbf{x}\in\mathbb{R}^{n}\}
-$$
-
-It is the span of the columns of \(A\), and its dimension is the rank of \(A\).
+$$\operatorname{rank}(A) = \dim(\operatorname{Col}(A))$$
 
 ### Null space
 
