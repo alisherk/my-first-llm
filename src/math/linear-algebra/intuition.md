@@ -784,7 +784,7 @@ square matrix, has no inverse.
 
 ## Dot product
 
-For vectors \(\mathbf{v}\) and \(\mathbf{w}\),
+For vectors v and a, the dot product is defined as follows:
 
 $$
 \mathbf{v}\cdot\mathbf{w}
