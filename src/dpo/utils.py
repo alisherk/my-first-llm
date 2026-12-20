@@ -24,12 +24,6 @@ def format_as_alpaca(entry: dict) -> tuple[str, str]:
 
     return (instruction_text + input_text, output_text)
 
-
-file_path = Path(__file__).resolve().parent / "instruction-data.json"
-
-with open(file_path, "r", encoding="utf-8") as file:
-    data = json.load(file)
-
 class PreferenceDataset(Dataset):
     def __init__(self, data: list, tokenizer: tiktoken.Encoding):
         self.data = data
