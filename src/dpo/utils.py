@@ -5,7 +5,7 @@ import tiktoken
 import torch
 from torch.utils.data import Dataset
 
-file_path = Path(__file__).resolve().parent / "instruction-data.json"
+file_path = Path(__file__).resolve().parent / "dpo_data.json"
 
 with open(file_path, "r", encoding="utf-8") as file:
     data = json.load(file)
@@ -25,50 +25,10 @@ def format_as_alpaca(entry: dict) -> tuple[str, str]:
     return (instruction_text + input_text, output_text)
 
 
-from pathlib import Path
-
 file_path = Path(__file__).resolve().parent / "instruction-data.json"
 
 with open(file_path, "r", encoding="utf-8") as file:
     data = json.load(file)
-
-
-def format_as_alpaca(entry: dict) -> tuple[str, str]:
-    instruction_text = (
-        f"Below is an instruction that describes a task. "
-        f"Write a response that appropriately completes the request."
-        f"\n\n### Instruction:\n{entry['instruction']}"
-    )
-
-    input_text = f"\n\n### Input:\n{entry['input']}" if entry["input"] else ""
-
-    output_text = f"\n\n### Output:\n{entry['output']}" if entry["output"] else ""
-
-    return (instruction_text + input_text, output_text)
-
-
-import json
-from pathlib import Path
-
-file_path = Path(__file__).resolve().parent / "instruction-data.json"
-
-with open(file_path, "r", encoding="utf-8") as file:
-    data = json.load(file)
-
-
-def format_as_alpaca(entry: dict) -> tuple[str, str]:
-    instruction_text = (
-        f"Below is an instruction that describes a task. "
-        f"Write a response that appropriately completes the request."
-        f"\n\n### Instruction:\n{entry['instruction']}"
-    )
-
-    input_text = f"\n\n### Input:\n{entry['input']}" if entry["input"] else ""
-
-    output_text = f"\n\n### Output:\n{entry['output']}" if entry["output"] else ""
-
-    return (instruction_text + input_text, output_text)
-
 
 class PreferenceDataset(Dataset):
     def __init__(self, data: list, tokenizer: tiktoken.Encoding):
@@ -150,8 +110,8 @@ def collate_dpo(
     allow_max_length=None,
     device="cpu",
 ):
-    chosen_batch = [(p, c) for p, c, _ in batch]
-    rejected_batch = [(p, r) for p, _, r in batch]
+    chosen_batch = [(prompt, chosen) for prompt, chosen, _ in batch]
+    rejected_batch = [(prompt, rejected) for prompt, _, rejected in batch]
 
     chosen_inputs, chosen_targets = collate(
         chosen_batch,
