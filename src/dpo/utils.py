@@ -95,6 +95,14 @@ def collate(
         inputs_lst.append(inputs)
         targets_lst.append(targets)
 
+    """
+    Inputs                     Targets
+    [P1, P2, A1, A2, EOS, PAD] [-100, A1, A2, EOS, -100, -100]
+    
+    inputs are all padding to the maximum length in the batch by appending pad_token_id
+    instructions are masked in the targets and special token pad_token_id is replaced with -100 
+    """
+
     return torch.stack(inputs_lst), torch.stack(targets_lst)    
 
 def collate_dpo(
@@ -115,6 +123,7 @@ def collate_dpo(
         mask_instructions=True,
         device=device,
     )
+
     rejected_inputs, rejected_targets = collate(
         rejected_batch,
         pad_token_id=pad_token_id,
