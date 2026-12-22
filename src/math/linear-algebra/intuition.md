@@ -804,14 +804,26 @@ they represent are unrelated.
 
 ## Cross product
 
-For two vectors \(\mathbf{v}\) and \(\mathbf{w}\) in 3D, the cross product
-\(\mathbf{v}\times\mathbf{w}\) is perpendicular to both. Its magnitude is the
+For two vectors v and w in 3D, the cross product v × w is perpendicular to both. Its magnitude is the
 area of the parallelogram they span:
+
+```python
+import torch
+
+v = torch.tensor([1.0, 2.0, 3.0])
+w = torch.tensor([4.0, 5.0, 6.0])
+
+cross_product = torch.cross(v, w)
+print(cross_product)
+```
+
 
 $$
 \|\mathbf{v}\times\mathbf{w}\|
 =\|\mathbf{v}\|\,\|\mathbf{w}\|\sin\theta
 $$
+
+so v * w = determinant of the parallelogram spanned by v and w
 
 ## Connection to PCA and low-rank compression
 

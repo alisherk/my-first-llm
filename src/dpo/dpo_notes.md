@@ -20,6 +20,20 @@ The DPO objective can be expressed as:
 
 Specifically, $`\mathcal{L}_{\text{DPO}}`$ is the loss function that outputs a scalar value each step to drive backpropagation. Minimizing it increases the implicit reward margin of the preferred response ($`y_w`$) over the rejected one ($`y_l`$) relative to the frozen reference model ($`\pi_{\text{ref}}`$), shifting $`\theta`$ toward the better response without needing a separate reward model.
 
+Inside sigma function $`\sigma(\cdot)`$, we compute the ratio and log scaling operation twice: once for the preferred response $`y_w`$ and once for the rejected response $`y_l`$. And then we subtract the rejected copy from the winning copy to get the final logit that goes into the sigmoid.
+
+### Step-by-Step Inside the Brackets
+
+- Ratio (divide): $`\dfrac{\pi_\theta(y \mid x)}{\pi_{\text{ref}}(y \mid x)}`$ compares how likely your trainable model ($`\pi_\theta`$) is to output $`y`$ versus the frozen reference model ($`\pi_{\text{ref}}`$).
+- Log: Turns that ratio into a log-ratio (and in code, division becomes subtraction: $`\log \pi_\theta - \log \pi_{\text{ref}}`$).
+- Scale by $`\beta`$: Controls the strength of the KL anchor. (KL stands for Kullback-Leibler divergence or relative entropy, which measures how much one probability distribution diverges from a reference distribution.)
+- Subtract: Winning minus losing gives the margin.
+
+### What $`\log \sigma(\text{margin})`$ Does to That Difference
+
+- Big positive margin ($`y_w`$ much stronger than $`y_l`$): $`\sigma(\text{margin}) \to 1`$, so $`\log \sigma(\text{margin}) \to 0`$ (and with the leading minus sign, loss $`\to 0`$).
+- Zero margin (tie): $`\sigma(0) = 0.5`$, so $`\log(0.5) \approx -0.693`$ (loss $`\approx +0.693`$).
+- Negative margin ($`y_l`$ still beating $`y_w`$): $`\sigma(\text{margin})`$ is small and negative in log-space, so loss grows large and pushes gradients to widen the gap.
 
 ## Quick Symbol Key
 

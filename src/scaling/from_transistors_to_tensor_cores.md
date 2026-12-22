@@ -14,7 +14,15 @@ Wire a few transistors together and they stop just passing current—they start 
 Once you have `AND` and `XOR`, you can build circuits that add:
 
 * **Half Adder (`XOR` + `AND`):** Takes two bits and outputs a **Sum** (`XOR`) and a **Carry** (`AND`). Useful for the rightmost bit column, though it cannot accept a carry coming in from a previous column.
-* **Full Adder (two Half Adders + an `OR` gate):** Takes three bits—two input bits plus a **Carry-In**—and outputs a **Sum** and a **Carry-Out**. Chaining full adders together lets a chip add wide binary numbers.
+![Half Adder](half_adder.png)
+
+* **Full Adder (two Half Adders + an `OR` gate):** Takes three bits—two input bits plus a **Carry-In**—and outputs a **Sum** and a
+**Carry-Out**. 
+![Full Adder](full_adder.jpeg)
+
+* **Chaining full adders lets a chip add wide binary numbers.**
+Multiple full adders can be linked for multi-bit addition, and chips run many adder units in parallel across lanes or cores—though single wide additions usually rely on carry-lookahead or parallel-prefix designs rather than chaining hundreds of ripple-carry stages in series.
+![Full Adders Chained Together](full_adders_chain.jpeg)
 
 ## 3. Multiplication + Accumulation = The `MAC` Unit
 Binary multiplication is simply **shifted partial products added together**, and accumulation is **keeping a running total** ($y = x \cdot w + b$ or $\text{acc} \leftarrow \text{acc} + a \cdot b$).

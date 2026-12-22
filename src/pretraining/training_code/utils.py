@@ -85,7 +85,6 @@ def create_validation_eval_loader(
     Midpoint sampling
 
     index = (2 * i + 1) * N // (2 * n)
-    
     N=dataset-size
     n=sample count (capped at the dataset size)
     i-sample index ranging from 0 to n-1
@@ -96,7 +95,6 @@ def create_validation_eval_loader(
     bin:    0-9  10-19  20-29  30-39  40-49  50-59  60-69  70-79  80-89  90-99
     idx:     5     15     25     35     45     55     65     75     85     95
     """
-
     indices = [
         (2 * index + 1) * len(dataset) // (2 * sample_count)
         for index in range(sample_count)

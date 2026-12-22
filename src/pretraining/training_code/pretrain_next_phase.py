@@ -20,9 +20,9 @@ from src.training.train_utils import train_model
 
 tokenizer = tiktoken.get_encoding("gpt2")
 WEIGHTS_DIR = Path(__file__).resolve().parent
-SOURCE_WEIGHTS = WEIGHTS_DIR / "alisher_net_phase_five_weights.pth"
-OUTPUT_WEIGHTS = WEIGHTS_DIR / "alisher_net_phase_six_full_weights.pth"
-CHECKPOINT = WEIGHTS_DIR / "alisher_net_phase_six_full_checkpoint.pth"
+SOURCE_WEIGHTS = WEIGHTS_DIR / "alisher_net_phase_six_full_weights.pth"
+OUTPUT_WEIGHTS = WEIGHTS_DIR / "alisher_net_phase_seven_weights.pth"
+CHECKPOINT = WEIGHTS_DIR / "alisher_net_phase_seven_checkpoint.pth"
 GUTENBERG_TEXT_DIR = WEIGHTS_DIR.parent / "gutenberg" / "data" / "text"
 WIKITEXT_DIR = WEIGHTS_DIR.parent / "wikitext" / "data" / "wikitext-103-clean-v1"
 REPLAY_PERCENT = 30
@@ -42,27 +42,8 @@ def file_identity(path: Path) -> tuple[str, int, int]:
     return str(path.resolve()), stat.st_size, stat.st_mtime_ns
 
 
-def main() -> None:
-    if OUTPUT_WEIGHTS.exists():
-        raise FileExistsError(f"Phase-six output already exists: {OUTPUT_WEIGHTS}")
-    if not 0 <= REPLAY_PERCENT < 100:
-        raise ValueError("REPLAY_PERCENT must be between 0 and 99")
-
-    device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
-    gutenberg_loader, _ = create_subset_loaders(
-        tokenizer=tokenizer,
-        max_length=MODEL_CONFIG["context_length"],
-        batch_size=BATCH_SIZE,
-        text_dir=GUTENBERG_TEXT_DIR,
-    )
-    train_path = WIKITEXT_DIR / "train.txt"
-    validation_path = WIKITEXT_DIR / "validation.txt"
-    wikitext_validation = validation_path.read_text(encoding="utf-8")
-    if not wikitext_validation.strip():
-        raise ValueError(f"WikiText validation file must not be empty: {validation_path}")
-
-    files = [train_path, validation_path, *sorted(GUTENBERG_TEXT_DIR.glob("PG*_text.txt"))]
-    identity = {
+def checkpoint_identity(files: list[Path], device: torch.device) -> dict:
+    return {
         "files": [file_identity(path) for path in files],
         "model_config": MODEL_CONFIG,
         "device": device.type,
@@ -79,6 +60,9 @@ def main() -> None:
         "eval_iter": EVAL_ITER,
     }
 
+
+def create_training_loaders(train_path, gutenberg_dataset, files, identity):
+    """Scan WikiText and create the mixed training and training-evaluation loaders."""
     print("Scanning WikiText training sequences...", flush=True)
     train_eval_wiki_count = max(1, BATCH_SIZE * EVAL_ITER * (100 - REPLAY_PERCENT) // 100)
     wiki_count, wiki_eval = scan_sequences(
@@ -98,7 +82,7 @@ def main() -> None:
         tokenizer,
         MODEL_CONFIG["context_length"],
         wiki_count,
-        gutenberg_loader.dataset,
+        gutenberg_dataset,
         replay_count,
         REPLAY_SEED,
         SHUFFLE_BUFFER,
@@ -111,37 +95,37 @@ def main() -> None:
     )
     train_eval_replay_count = BATCH_SIZE * EVAL_ITER - train_eval_wiki_count
     if train_eval_replay_count:
-        if train_eval_replay_count > len(gutenberg_loader.dataset):
+        if train_eval_replay_count > len(gutenberg_dataset):
             raise ValueError("Not enough Gutenberg sequences for training evaluation")
 
         indices = random.Random(REPLAY_SEED).sample(
-            range(len(gutenberg_loader.dataset)), train_eval_replay_count
+            range(len(gutenberg_dataset)), train_eval_replay_count
         )
 
-        train_eval = ConcatDataset([wiki_eval, Subset(gutenberg_loader.dataset, indices)])
+        train_eval = ConcatDataset([wiki_eval, Subset(gutenberg_dataset, indices)])
     else:
         train_eval = wiki_eval
 
     train_eval_loader = DataLoader(train_eval, batch_size=BATCH_SIZE, shuffle=False)
+    return train_loader, train_eval_loader, wiki_count, replay_count
 
+
+def create_wikitext_validation_loader(validation_text):
     validation_loader = create_dataloader_v1(
-        wikitext_validation,
+        validation_text,
         batch_size=BATCH_SIZE,
         max_length=MODEL_CONFIG["context_length"],
         stride=MODEL_CONFIG["context_length"],
         shuffle=False,
         drop_last=False,
     )
-    validation_eval_loader = create_validation_eval_loader(
+    return create_validation_eval_loader(
         validation_loader, batch_size=BATCH_SIZE, sample_size=BATCH_SIZE * EVAL_ITER
     )
 
-    total_steps = len(train_loader) * NUM_EPOCHS
-    warmup_steps = total_steps // 5
-    identity["wiki_count"] = wiki_count
-    identity["replay_count"] = replay_count
-    identity["total_steps"] = total_steps
 
+def load_training_state(device, identity):
+    """Start from phase five or restore a matching phase-six checkpoint."""
     checkpoint = None
     if CHECKPOINT.exists():
         checkpoint = torch.load(CHECKPOINT, map_location=device, weights_only=True)
@@ -150,12 +134,14 @@ def main() -> None:
         print(f"Resuming full training from {CHECKPOINT}")
     else:
         print(f"Starting full training from {SOURCE_WEIGHTS}")
+
     model = LLM(MODEL_CONFIG).to(device)
     model.load_state_dict(
         checkpoint["model"] if checkpoint is not None
         else torch.load(SOURCE_WEIGHTS, map_location=device, weights_only=True)
     )
     optimizer = torch.optim.AdamW(model.parameters(), lr=INITIAL_LR, weight_decay=0.1)
+
     start_step = 0
     if checkpoint is not None:
         optimizer.load_state_dict(checkpoint["optimizer"])
@@ -163,7 +149,44 @@ def main() -> None:
         torch.set_rng_state(checkpoint["torch_rng"].cpu())
         if device.type == "mps":
             torch.mps.set_rng_state(checkpoint["mps_rng"].cpu())
-        del checkpoint
+
+    return model, optimizer, start_step
+
+
+def main() -> None:
+    if OUTPUT_WEIGHTS.exists():
+        raise FileExistsError(f"Phase-six output already exists: {OUTPUT_WEIGHTS}")
+    
+    if not 0 <= REPLAY_PERCENT < 100:
+        raise ValueError("REPLAY_PERCENT must be between 0 and 99")
+
+    device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
+    gutenberg_loader, _ = create_subset_loaders(
+        tokenizer=tokenizer,
+        max_length=MODEL_CONFIG["context_length"],
+        batch_size=BATCH_SIZE,
+        text_dir=GUTENBERG_TEXT_DIR,
+    )
+    train_path = WIKITEXT_DIR / "train.txt"
+    validation_path = WIKITEXT_DIR / "validation.txt"
+    validation_text = validation_path.read_text(encoding="utf-8")
+    if not validation_text.strip():
+        raise ValueError(f"WikiText validation file must not be empty: {validation_path}")
+
+    files = [train_path, validation_path, *sorted(GUTENBERG_TEXT_DIR.glob("PG*_text.txt"))]
+    identity = checkpoint_identity(files, device)
+    train_loader, train_eval_loader, wiki_count, replay_count = create_training_loaders(
+        train_path, gutenberg_loader.dataset, files, identity
+    )
+    validation_eval_loader = create_wikitext_validation_loader(validation_text)
+
+    total_steps = len(train_loader) * NUM_EPOCHS
+    warmup_steps = total_steps // 5
+    identity["wiki_count"] = wiki_count
+    identity["replay_count"] = replay_count
+    identity["total_steps"] = total_steps
+
+    model, optimizer, start_step = load_training_state(device, identity)
 
     print(
         f"Training: {wiki_count} WikiText sequences and {replay_count} Gutenberg "
@@ -176,7 +199,7 @@ def main() -> None:
     print(f"Warmup: {warmup_steps} of {total_steps} steps ({INITIAL_LR} to {PEAK_LR})")
 
     def save_checkpoint(completed_steps: int) -> None:
-        if completed_steps == 100 or completed_steps % CHECKPOINT_FREQ == 0:
+        if completed_steps == 200:
             state = {
                 "identity": identity,
                 "step": completed_steps,
