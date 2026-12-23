@@ -13,7 +13,8 @@ ideas used in machine learning.
 6. [Linear systems and inverses](#linear-systems-of-equations)
 7. [Rank, column space, and null space](#rank-column-space-and-null-space)
 8. [Dot and cross products](#dot-product)
-9. [PCA and low-rank compression](#connection-to-pca-and-low-rank-compression)
+9. [Cramer's rule](#cramers-rule-as-a-system-to-solve-linear-equations)
+10. [PCA and low-rank compression](#connection-to-pca-and-low-rank-compression)
 
 ## Linear transformations
 
@@ -499,7 +500,7 @@ The key pattern in 3D is the same as in 2D:
 ## Determinant
 
 The determinant describes how a square matrix \(A\) changes area or volume
-under the transformation \(T(\mathbf{x})=A\mathbf{x}\):
+under the transformation $T(\mathbf{x})=A\mathbf{x}$:
 
 - In 2D, the absolute value of the determinant is the area-scaling factor.
 - In 3D, the absolute value of the determinant is the volume-scaling factor.
@@ -799,8 +800,16 @@ The dot product measures alignment:
 - **Negative:** the vectors point generally in opposite directions.
 
 The dot product is used to compare embedding vectors. A zero dot product means
-the vectors are orthogonal; by itself, it does not prove that the concepts
-they represent are unrelated.
+the vectors are orthogonal (perpendicular to each other)
+
+### Shining the Light Analogy
+Imagine shining a light straight down onto Vector A from an angle perpendicular to Vector A. The shadow that Vector B casts onto Vector A represents how much of Vector B is aligned with Vector A. This is exactly what the dot product measures.
+
+The Shadow (Scalar Projection): If Vector A has a length of 1 (a unit vector), shining a light straight down at a 90° angle onto Vector A casts a shadow of Vector B. The length of that shadow is the exact value of the dot product:
+
+`Shadow length = length of B * cos(angle)`
+
+![shining the light analogy for dot product](./visuals/dot_product_shadow.jpeg)
 
 ## Cross product
 
@@ -824,6 +833,155 @@ $$
 $$
 
 so v * w = determinant of the parallelogram spanned by v and w
+
+## Gaussian Elimination
+Gaussian elimination solves linear systems $A\mathbf{x} = \mathbf{b}$ using row operations instead of determinants.
+
+For example, consider the system:
+
+$$
+3x + 2y = -4
+$$
+$$
+-1x + 2y = -2
+$$
+
+The augmented matrix is:
+
+$$
+\begin{bmatrix}
+3 & 2 & -4 \\
+-1 & 2 & -2
+\end{bmatrix}
+$$
+
+Step 1 — Swap row 1 and row 2 to get a clean pivot:
+$$
+\begin{bmatrix} -1 & 2 & -2 \\ 3 & 2 & -4 \end{bmatrix}
+$$
+
+Step 2 — Eliminate below the pivot ($R_2 \leftarrow R_2 + 3R_1$):
+$$
+\begin{bmatrix} -1 & 2 & -2 \\ 0 & 8 & -10 \end{bmatrix}
+$$
+
+Step 3 — Back-substitute:
+- **From row 2:** $8y = -10$, so $y = -5/4$.
+- **From row 1:** $-x + 2(-5/4) = -2$, so $x = -1/2$.
+
+
+
+## Cramer's Rule as a system to solve linear equations
+$$
+3x + 2y = -4
+$$
+$$
+-1x + 2y = -2
+$$
+
+Geometrically, the setup can be written as:
+
+$$
+\begin{bmatrix}
+3 & 2 \\
+-1 & 2
+\end{bmatrix}
+\begin{bmatrix}
+x \\
+y
+\end{bmatrix}
+=
+\begin{bmatrix}
+-4 \\
+-2
+\end{bmatrix}
+$$
+
+The question is: which input vector $\mathbf{v}=[x,y]^T$ does the
+transformation $A$ send to the output vector $\mathbf{b}=[-4,-2]^T$?
+
+### The geometric idea
+
+Let $\mathbf{i}$ and $\mathbf{j}$ be the standard basis vectors. The
+signed area of the parallelogram spanned by $\mathbf{i}$ and $\mathbf{v}$
+is $y$; the signed area spanned by $\mathbf{v}$ and $\mathbf{j}$ is
+$x$. Applying $A$ multiplies each signed area by $\det(A)$.
+
+Write $\mathbf{a}_1$ and $\mathbf{a}_2$ for the columns of $A$. Since
+$A\mathbf{i}=\mathbf{a}_1$, $A\mathbf{j}=\mathbf{a}_2$, and
+$A\mathbf{v}=\mathbf{b}$, the transformed parallelograms have signed areas
+
+$$
+\det(\mathbf{a}_1,\mathbf{b})=y\det(A),
+\qquad
+\det(\mathbf{b},\mathbf{a}_2)=x\det(A).
+$$
+
+The order of the columns matters: determinants represent signed areas, so
+their signs also account for orientation. If $\det(A)\ne 0$, dividing by
+$\det(A)$ gives **Cramer's rule**:
+
+$$
+x=\frac{\det(\mathbf{b},\mathbf{a}_2)}{\det(A)},
+\qquad
+y=\frac{\det(\mathbf{a}_1,\mathbf{b})}{\det(A)}.
+$$
+
+In other words, replace the column corresponding to the unknown with the
+output vector, take the determinant, and divide by $\det(A)$.
+
+### Solving the example
+
+First calculate the determinant of the original matrix:
+
+$$
+\det(A)=
+\begin{vmatrix}
+3 & 2 \\
+-1 & 2
+\end{vmatrix}
+=3(2)-2(-1)=8.
+$$
+
+Replace the first column with the output vector to find $x$:
+
+$$
+x=\frac{
+\begin{vmatrix}
+-4 & 2 \\
+-2 & 2
+\end{vmatrix}}{8}
+=\frac{(-4)(2)-2(-2)}{8}
+=-\frac{1}{2}.
+$$
+
+Replace the second column with the output vector to find $y$:
+
+$$
+y=\frac{
+\begin{vmatrix}
+3 & -4 \\
+-1 & -2
+\end{vmatrix}}{8}
+=\frac{3(-2)-(-4)(-1)}{8}
+=-\frac{5}{4}.
+$$
+
+So the input vector is $\mathbf{v}=[-\frac12,-\frac54]^T$. Checking it:
+
+$$
+3\left(-\frac12\right)+2\left(-\frac54\right)=-4,
+\qquad
+-\left(-\frac12\right)+2\left(-\frac54\right)=-2.
+$$
+
+If $\det(A)=0$, Cramer's rule cannot be used because division by zero is
+undefined. The transformation collapses the plane to a line or a point, and
+the system has either no solutions or infinitely many solutions.
+
+![Cramer's rule ](./visuals/cramers.jpeg)
+
+we are computing a new area for x and y based on the coordinates of the matrix and taking the ratio of original matrix determinal against a new one. Each coordinate ($x$ and $y$) is literally the ratio of a "new, swapped" area divided by the original matrix area ($\det(A)$).
 
 ## Connection to PCA and low-rank compression
 
