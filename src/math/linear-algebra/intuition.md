@@ -751,6 +751,8 @@ The rank of a matrix is the dimension of its column space i.e., the number of li
 Because every column points along the exact same line, so you never unlock a second direction no matter how you combine them.
 For a matrix to have a higher rank, its columns must point in different directions, providing linearly independent vectors that span a larger subspace.
 
+So span of the vector is the set of all scalar multiples of that vector, forming a line through the origin in the vector space.
+
 
 ### Column space
 
