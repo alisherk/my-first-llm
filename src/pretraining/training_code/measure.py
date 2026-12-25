@@ -70,6 +70,20 @@ trial improved on cleaned WikiText, with a small increase in Gutenberg loss.
 Raw and cleaned WikiText results are not directly comparable. The phase-one
 archive was unavailable for phase-five and phase-six evaluation. WikiText
 test was not used.
+
+Full phase-six versus phase-seven validation (2026-12-24):
+
+Validation set                  Sequences  Weights            Loss    Perplexity
+WikiText-103 cleaned validation       233  Phase six full    4.3002        73.72
+WikiText-103 cleaned validation       233  Phase seven       3.9761        53.31
+Current Gutenberg books               768  Phase six full    3.5344        34.27
+Current Gutenberg books               768  Phase seven       3.4670        32.04
+
+These cover all complete 1,024-token non-overlapping input windows in each
+validation split, with batch size 2 and token-weighted loss; incomplete tails
+are omitted. Gutenberg uses the last 10% of each current book. The full
+phase-six weights are distinct from the 200-step trial above. WikiText training
+and validation have known overlap; the test split was not used.
 """
 
 

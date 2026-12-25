@@ -20,12 +20,12 @@ from src.training.train_utils import train_model
 
 tokenizer = tiktoken.get_encoding("gpt2")
 WEIGHTS_DIR = Path(__file__).resolve().parent
-SOURCE_WEIGHTS = WEIGHTS_DIR / "alisher_net_phase_six_full_weights.pth"
-OUTPUT_WEIGHTS = WEIGHTS_DIR / "alisher_net_phase_seven_weights.pth"
-CHECKPOINT = WEIGHTS_DIR / "alisher_net_phase_seven_checkpoint.pth"
+SOURCE_WEIGHTS = WEIGHTS_DIR / "alisher_net_phase_seven_weights.pth"
+OUTPUT_WEIGHTS = WEIGHTS_DIR / "alisher_net_phase_eight_weights.pth"
+CHECKPOINT = WEIGHTS_DIR / "alisher_net_phase_eight_checkpoint.pth"
 GUTENBERG_TEXT_DIR = WEIGHTS_DIR.parent / "gutenberg" / "data" / "text"
 WIKITEXT_DIR = WEIGHTS_DIR.parent / "wikitext" / "data" / "wikitext-103-clean-v1"
-REPLAY_PERCENT = 30
+REPLAY_PERCENT = 40
 REPLAY_SEED = 42
 SHUFFLE_BUFFER = 512
 NUM_EPOCHS = 1

@@ -14,7 +14,8 @@ ideas used in machine learning.
 7. [Rank, column space, and null space](#rank-column-space-and-null-space)
 8. [Dot and cross products](#dot-product)
 9. [Cramer's rule](#cramers-rule-as-a-system-to-solve-linear-equations)
-10. [PCA and low-rank compression](#connection-to-pca-and-low-rank-compression)
+10. [Change of basis](#change-of-basis)
+11. [PCA and low-rank compression](#connection-to-pca-and-low-rank-compression)
 
 ## Linear transformations
 
@@ -865,6 +866,23 @@ $$
 \begin{bmatrix} -1 & 2 & -2 \\ 0 & 8 & -10 \end{bmatrix}
 $$
 
+### Detailed explanation what happened in Step 2: 
+#### Multiply Row 1 by 3
+- 3 * (-1) = -3
+- 3 * ( 2) =  6
+- 3 * (-2) = -6
+
+So 3 * Row 1 is [-3, 6, -6].
+
+#### Add It to Row 2 (Entry by Entry)
+- Column 1 (x term): 3 + (-3) = 0   ← this is the zero we wanted
+- Column 2 (y term): 2 + 6 = 8
+- Right-hand side: -4 + (-6) = -10
+
+#### New Matrix
+- Row 1 stays the same: [-1,  2, -2]
+- Row 2 becomes: [ 0,  8, -10]   (meaning 0x + 8y = -10, i.e., 8y = -10)
+
 Step 3 — Back-substitute:
 - **From row 2:** $8y = -10$, so $y = -5/4$.
 - **From row 1:** $-x + 2(-5/4) = -2$, so $x = -1/2$.
@@ -982,6 +1000,146 @@ the system has either no solutions or infinitely many solutions.
 ![Cramer's rule ](./visuals/cramers.jpeg)
 
 we are computing a new area for x and y based on the coordinates of the matrix and taking the ratio of original matrix determinal against a new one. Each coordinate ($x$ and $y$) is literally the ratio of a "new, swapped" area divided by the original matrix area ($\det(A)$).
+
+## Change of basis
+
+A **change of basis** re-expresses the same vector using different coordinate
+axes (or unit "rulers"). The vector itself stays put; only the numbers used to
+describe it change.
+
+Let $P$ have the new basis vectors as its columns. Then
+$\mathbf{x}_{\text{std}} = P\mathbf{x}_{\text{new}}$ converts new coordinates
+to standard coordinates, while
+$\mathbf{x}_{\text{new}} = P^{-1}\mathbf{x}_{\text{std}}$ converts back. For
+an orthonormal basis, $P^{-1}=P^\top$.
+
+### Define the bases
+
+The standard basis is
+
+$$
+\mathbf{i} = \begin{bmatrix} 1 \\ 0 \end{bmatrix},
+\qquad
+\mathbf{j} = \begin{bmatrix} 0 \\ 1 \end{bmatrix}.
+$$
+
+Choose a new orthonormal basis rotated $45^\circ$ counterclockwise:
+
+$$
+\mathbf{u} =
+\begin{bmatrix}
+\frac{1}{\sqrt{2}} \\
+\frac{1}{\sqrt{2}}
+\end{bmatrix},
+\qquad
+\mathbf{v} =
+\begin{bmatrix}
+-\frac{1}{\sqrt{2}} \\
+\frac{1}{\sqrt{2}}
+\end{bmatrix}.
+$$
+
+Put the new basis vectors in the columns of $P$:
+
+$$
+P =
+\begin{bmatrix}
+\mathbf{u} & \mathbf{v}
+\end{bmatrix}
+=
+\frac{1}{\sqrt{2}}
+\begin{bmatrix}
+1 & -1 \\
+1 & 1
+\end{bmatrix}.
+$$
+
+### Write vectors in their respective bases
+
+Vector $\mathbf{a}$ in standard coordinates:
+
+$$
+\mathbf{a}_{\text{std}} =
+\begin{bmatrix}
+3 \\
+1
+\end{bmatrix}
+= 3\mathbf{i} + \mathbf{j}.
+$$
+
+Vector $\mathbf{b}$ in the new $(\mathbf{u},\mathbf{v})$ coordinates:
+
+$$
+\mathbf{b}_{\text{new}} =
+\begin{bmatrix}
+2 \\
+-1
+\end{bmatrix}
+= 2\mathbf{u} - \mathbf{v}.
+$$
+
+### Convert both vectors to the Standard Basis
+
+Multiply $\mathbf{b}_{\text{new}}$ by $P$ to convert it to standard
+coordinates:
+
+$$
+\begin{aligned}
+\mathbf{b}_{\text{std}}
+&= P\mathbf{b}_{\text{new}} \\
+&= \frac{1}{\sqrt{2}}
+\begin{bmatrix}
+1 & -1 \\
+1 & 1
+\end{bmatrix}
+\begin{bmatrix}
+2 \\
+-1
+\end{bmatrix} \\
+&= \frac{1}{\sqrt{2}}
+\begin{bmatrix}
+3 \\
+1
+\end{bmatrix}
+\approx
+\begin{bmatrix}
+2.12 \\
+0.71
+\end{bmatrix}.
+\end{aligned}
+$$
+
+Now both vectors are in standard coordinates and can be compared directly:
+
+$$
+\mathbf{a}_{\text{std}} = (3,1),
+\qquad
+\mathbf{b}_{\text{std}} \approx (2.12,0.71).
+$$
+
+### Going the Other Way (Standard $\rightarrow$ New Basis)
+Because $P$ is orthogonal ($P^{-1} = P^\top$), you can also read $\mathbf{a}$ in the $(\mathbf{u}, \mathbf{v})$ frame:$$\mathbf{a}_{\text{new}} = P^\top \mathbf{a}_{\text{std}} = \frac{1}{\sqrt{2}} \begin{bmatrix} 1 & 1 \\ -1 & 1 \end{bmatrix} \begin{bmatrix} 3 \\ 1 \end{bmatrix} = \frac{1}{\sqrt{2}} \begin{bmatrix} 4 \\ -2 \end{bmatrix} \approx \begin{bmatrix} 2.83 \\ -1.41 \end{bmatrix}$$
+
+Notice we flip P when converting from the standard basis to the new basis by using its transpose $P^\top$. Because transpose replaces inversion. We do that so that we pick the direction of the map instead of applying the inverse explicitly.
+
+![Change of Basis Illustration](./visuals/change_of_basis.jpeg)
+
+```python
+import math
+import torch
+
+s = 1.0 / math.sqrt(2.0)
+P = torch.tensor([[s, -s], [s, s]])
+
+a_std = torch.tensor([3.0, 1.0])
+b_new = torch.tensor([2.0, -1.0])
+
+b_std = P @ b_new     # tensor([2.1213, 0.7071])
+a_new = P.T @ a_std    # tensor([2.8284, -1.4142])
+```
+
+#### Vocab 
+An orthonormal set of vectors is a basis whose vectors are both orthogonal (perpendicular) and normal (unit length, $\Vert{}\mathbf{u}\Vert{} = 1$).
 
 ## Connection to PCA and low-rank compression
 
