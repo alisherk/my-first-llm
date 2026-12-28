@@ -52,6 +52,7 @@ def calculate_data_loader_loss(
             loss = calculate_batch_cross_entropy_loss(logits, target_batch)
             total_loss += loss.item() * batch_tokens
             total_tokens += batch_tokens
+            del logits, loss
         else:
             break
 

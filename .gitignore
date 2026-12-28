@@ -35,3 +35,4 @@ htmlcov/
 *.csv
 *.tsv
 *.json
+!/src/fine_tuning_instructions/smol_smoltalk_sample.json

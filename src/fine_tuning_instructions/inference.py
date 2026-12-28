@@ -13,12 +13,12 @@ from src.model.main import LLM
 
 model_config = {
     **MODEL_CONFIG,
-    **vars(model_configs.medium),
+    **vars(model_configs.small),
     "qkv_bias": True,
 }
 
 
-weights_path = Path(__file__).resolve().parent / "instruction_model_weights.pth"
+weights_path = Path(__file__).resolve().parent / "alisher_net_sft_weights.pth"
 
 model = LLM(model_config)
 model.load_state_dict(
@@ -35,9 +35,9 @@ else:
 model.to(device)
 model.eval()
 
-instructions, _ = format_as_alpaca(val_data[0])
+instructions, _ = format_as_alpaca(val_data[3])
 
-input_ids = text_to_token_ids("Instruction: " + instructions + "\n\n### Output:\n", tokenizer).to(device)
+input_ids = text_to_token_ids(instructions + "\n\n### Output:\n", tokenizer).to(device)
 output_ids = generate(
     model=model,
     user_input=input_ids,

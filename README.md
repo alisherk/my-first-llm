@@ -144,7 +144,40 @@ uv run python -m src.fine_tuning_instructions.inference
 Training computes loss on responses and saves
 `src/fine_tuning_instructions/instruction_model_weights.pth`, which inference loads.
 
-[Smol-SmolTalk](https://huggingface.co/datasets/HuggingFaceTB/smol-smoltalk)
-is a synthetic conversation dataset adapted for models under 1 billion
-parameters. It could be used for future chat fine-tuning of alisher_net; it is
-not yet integrated into this project.
+To supervised-fine-tune AlisherNet from the phase-nine pretrained weights, run:
+
+```sh
+uv run python -m src.fine_tuning_instructions.train_alisher_net
+```
+
+This uses the instruction dataset's existing 85/5/10 train/validation/test
+split, trains for two epochs, and masks the prompt tokens so loss is computed
+on the response (including the end-of-text token). It uses a 1e-6 to 1e-5
+learning-rate schedule with 10% warmup and writes
+`src/fine_tuning_instructions/alisher_net_sft_weights.pth`. The test split is
+held out.
+
+To try chat SFT on
+[Smol-SmolTalk](https://huggingface.co/datasets/HuggingFaceTB/smol-smoltalk),
+run:
+
+```sh
+uv run python -m src.fine_tuning_instructions.train_smol_smoltalk
+```
+
+The script streams the dataset, starts from phase-nine weights, and defaults
+to 1,000 shuffled training conversations plus 100 validation conversations
+from the training split, for one epoch, with batch size 1 and a 512-token
+maximum input length to reduce memory. Longer conversations lose older context
+and overlong replies are truncated. Use `--max-length` to choose another
+length, up to 1,024; longer sequences require more memory.
+It creates one training example per
+assistant turn and computes loss only on assistant replies. The official test
+split is left untouched. Increase `--train-conversations` to use a larger
+sample; the default run writes
+`src/fine_tuning_instructions/alisher_net_smol_smoltalk_sft_weights.pth`.
+The trainer does not save intermediate checkpoints, so an interrupted run
+must restart from phase-nine weights.
+`src/fine_tuning_instructions/smol_smoltalk_sample.json` contains two example
+records from the dataset's training split; it is for inspection and is not
+used by the training script. The dataset card lists the Apache-2.0 license.

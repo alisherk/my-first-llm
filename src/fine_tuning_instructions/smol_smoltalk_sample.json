@@ -1,0 +1,15 @@
+[
+  {
+    "messages": [
+      {
+        "content": "Your response should contain exactly 5 bullet points. Use the markdown bullet points such as: * This is point 1. Additionally, your entire response should be in all lowercase letters. no capital letters are allowed.\n",
+        "role": "user"
+      },
+      {
+        "content": "* this is point one\n* this is point two\n* this is point three\n* this is point four\n* this is point five",
+        "role": "assistant"
+      }
+    ],
+    "source": "smol-contraints"
+  }
+]

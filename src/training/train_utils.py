@@ -133,6 +133,7 @@ def train_model(
             optimizer.step()
 
             tokens_seen += input_batch.numel() # if batch shape is [2, 256], this would add 512 tokens seen
+            del logits, loss
 
             if global_step % eval_freq == 0:
                 train_loss, val_loss = evaluate_model(
