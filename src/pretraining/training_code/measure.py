@@ -35,34 +35,6 @@ BATCH_SIZE = 2
 tokenizer = tiktoken.get_encoding("gpt2")
 
 """
-┌──────────────────────────┬─────────────┬─────────┬────────────┐
-│ Validation set           │ Weights     │ Loss    │ Perplexity │
-├──────────────────────────┼─────────────┼─────────┼────────────┤
-│ Archived phase-two books │ Phase one   │  4.6076 │ 100.24     │
-│ Archived phase-two books │ Phase two   │  4.1774 │ 65.20      │
-│ Archived phase-two books │ Phase three │  4.2581 │ 70.68      │
-│ Archived phase-two books │ Phase four  │  4.2680 │ 71.38      │
-│ Archived phase-two books │ Phase five  │  4.3750 │ 79.44      │
-│ Archived phase-two books │ Phase six   │  4.3955 │ 81.09      │
-│ Archived phase-one books │ Phase one   │  3.9457 │ 51.71      │
-│ Archived phase-one books │ Phase two   │  3.8899 │ 48.91      │
-│ Archived phase-one books │ Phase three │  3.8995 │ 49.38      │
-│ Archived phase-one books │ Phase four  │  3.9226 │ 50.53      │
-│ Phase-three mixed books  │ Phase two   │  4.0658 │ 58.31      │
-│ Phase-three mixed books  │ Phase three │  3.8211 │ 45.65      │
-│ Phase-three mixed books  │ Phase four  │  3.8377 │ 46.42      │
-│ Phase-three mixed books  │ Phase five  │  3.8906 │ 48.94      │
-│ Phase-three mixed books  │ Phase six   │  3.9076 │ 49.78      │
-│ Phase-four mixed books   │ Phase three │  3.8352 │ 46.30      │
-│ Phase-four mixed books   │ Phase four  │  3.6266 │ 37.59      │
-│ Phase-four mixed books   │ Phase five  │  3.6895 │ 40.03      │
-│ Phase-four mixed books   │ Phase six   │  3.7046 │ 40.63      │
-│ WikiText-2 raw           │ Phase four  │ 11.2034 │ 73376.27   │
-│ WikiText-2 raw           │ Phase five  │  5.3417 │ 208.87     │
-│ WikiText-2 cleaned       │ Phase four  │ 10.0827 │ 23924.78   │
-│ WikiText-2 cleaned       │ Phase five  │  6.1180 │ 453.95     │
-│ WikiText-2 cleaned       │ Phase six   │  5.6635 │ 288.17     │
-└──────────────────────────┴─────────────┴─────────┴────────────┘
 
 Phase five greatly improved on raw WikiText validation versus phase four,
 but loss rose on all three available Gutenberg sets. The 200-step phase-six
@@ -76,14 +48,26 @@ Full phase-six versus phase-seven validation (2026-12-24):
 Validation set                  Sequences  Weights            Loss    Perplexity
 WikiText-103 cleaned validation       233  Phase six full    4.3002        73.72
 WikiText-103 cleaned validation       233  Phase seven       3.9761        53.31
+WikiText-103 cleaned validation       233  Phase eight       3.8178        45.50
+WikiText-103 cleaned validation       233  Phase nine        3.7992        44.66
 Current Gutenberg books               768  Phase six full    3.5344        34.27
 Current Gutenberg books               768  Phase seven       3.4670        32.04
+Current Gutenberg books               768  Phase eight       3.4313        30.92
+Current Gutenberg books               768  Phase nine        3.4397        31.18
 
 These cover all complete 1,024-token non-overlapping input windows in each
 validation split, with batch size 2 and token-weighted loss; incomplete tails
 are omitted. Gutenberg uses the last 10% of each current book. The full
 phase-six weights are distinct from the 200-step trial above. WikiText training
 and validation have known overlap; the test split was not used.
+
+Phase eight improved over phase seven on both sets: WikiText loss decreased
+by 0.1583 and perplexity decreased by 7.81; Gutenberg loss decreased by
+0.0357 and perplexity decreased by 1.12.
+
+Phase nine reduced WikiText loss versus phase eight by 0.0186 (perplexity
+decreased by 0.84), while Gutenberg loss increased by 0.0084 (perplexity
+increased by 0.26).
 """
 
 

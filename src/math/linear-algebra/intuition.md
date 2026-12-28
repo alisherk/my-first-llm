@@ -1143,6 +1143,139 @@ a_new = P.T @ a_std    # tensor([2.8284, -1.4142])
 #### Vocab 
 An orthonormal set of vectors is a basis whose vectors are both orthogonal (perpendicular) and normal (unit length, $\Vert{}\mathbf{u}\Vert{} = 1$).
 
+## Eigenvalues and eigenvectors
+
+An **eigenvector** $\mathbf{v}$ is a nonzero vector whose direction does not
+change under a linear transformation $\mathbf{A}$. It may be stretched,
+compressed, or flipped, but it stays on the same line:
+
+$$
+\mathbf{A}\mathbf{v}=\lambda\mathbf{v}.
+$$
+
+```python
+import torch
+
+A = torch.tensor([[2, 1], [1, 2]])
+
+# 1. Actual eigenvector checks (stay on their lines)
+v1 = torch.tensor([1, 1])
+v2 = torch.tensor([1, -1])
+print("Av1:", A @ v1)  # tensor([3, 3])   == 3 * v1
+print("Av2:", A @ v2)  # tensor([1, -1])  == 1 * v2
+
+# 2. Scaling the matrix itself by a scalar eigenvalue (elementwise)
+print("3 * A:\n", 3 * A)
+"""
+ tensor([[6, 3],
+        [3, 6]])
+"""
+```
+
+![Eigenvectors before and after a linear transformation](./visuals/eigen_vectors.jpeg)
+
+- $\mathbf{v}$ is the eigenvector: a special direction.
+- $\lambda$ is the eigenvalue: the factor that scales $\mathbf{v}$.
+- The nonzero requirement prevents the equation from becoming true for every
+  $\lambda$ at $\mathbf{v}=\mathbf{0}$.
+
+An eigenvalue describes what happens to its eigenvector:
+
+| Eigenvalue $\lambda$ | Effect on the eigenvector |
+| ---: | --- |
+| $\lambda>1$ | Stretched |
+| $0<\lambda<1$ | Compressed |
+| $\lambda=0$ | Collapsed onto the zero vector |
+| $\lambda<0$ | Scaled and reversed |
+
+Eigenvectors separate a transformation into independent directions, or
+**modes**. Eigenvalues describe the strength of each mode. This decomposition
+is useful when the transformation is best understood in terms of its
+directions rather than in the original coordinate axes.
+
+For a $2\times2$ matrix $\mathbf{A}$, the eigenvalues can be found from a
+shorthand based on half the trace and the determinant:
+
+$$
+\lambda=m\pm\sqrt{m^2-p},
+$$
+
+where $m=\frac{\operatorname{tr}(\mathbf{A})}{2}$ and
+$p=\det(\mathbf{A})$.
+
+
+$\operatorname{tr}(\mathbf{A})$ means the **trace** of $\mathbf{A}$: the sum of
+its diagonal entries. The trace is defined only for square matrices.
+
+For example:
+
+$$
+\mathbf{A}=
+\begin{pmatrix}
+a & b\\
+c & d
+\end{pmatrix}
+\quad\Rightarrow\quad
+\operatorname{tr}(\mathbf{A})=a+d.
+$$
+
+For the matrix used in the eigenvalue example,
+
+$$
+\mathbf{M}=
+\begin{pmatrix}
+2 & 1\\
+1 & 2
+\end{pmatrix},
+$$
+
+the diagonal entries are both $2$, so
+$\operatorname{tr}(\mathbf{M})=2+2=4$. Thus, half the trace is
+$m=\operatorname{tr}(\mathbf{M})/2=4/2=2$.
+
+### Example
+
+Let
+
+$$
+\mathbf{M}=
+\begin{pmatrix}
+2 & 1\\
+1 & 2
+\end{pmatrix}.
+$$
+
+Calculate half the trace and the determinant:
+$$
+p=\det(\mathbf{M})=(2)(2)-(1)(1)=3.
+$$
+
+Substitute these values into the quadratic formula:
+
+$$
+\lambda
+=2\pm\sqrt{2^2-3}
+=2\pm\sqrt{4-3}
+=2\pm1.
+$$
+
+Therefore, the two eigenvalues are $\lambda_1=3$ and $\lambda_2=1$.
+
+
+### When to use eigenvalues and eigenvectors
+
+- **Repeated transformations:** Powers such as $\mathbf{A}^k$ describe
+  repeated maps. Eigenvalues help determine whether directions grow, decay,
+  oscillate, or remain stable over time.
+- **PCA and covariance analysis:** Eigenvectors identify principal directions
+  of variance. Their eigenvalues measure how much variance occurs along each
+  direction.
+- **Hessian matrices in optimization:** Eigenvectors identify curvature
+  directions. Eigenvalues indicate sharp curvature, flat directions, or
+  negative curvature associated with minima, maxima, and saddle points.
+- **Graph analysis:** Eigenvectors of graph matrices reveal spectral modes,
+  such as community structure, bottlenecks, and other connectivity patterns.
+
 ## Connection to PCA and low-rank compression
 
 Changing basis can reveal directions that are useful for understanding data.

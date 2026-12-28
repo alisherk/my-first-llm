@@ -11,7 +11,7 @@ device = torch.device("mps")
 tokenizer = tiktoken.get_encoding("gpt2")
 
 model = LLM(MODEL_CONFIG).to(device)
-file_name= "alisher_net_phase_six_full_weights.pth"
+file_name= "alisher_net_phase_nine_weights.pth"
 file_path = Path(__file__).resolve().parent / file_name
 
 model.load_state_dict(
@@ -19,12 +19,12 @@ model.load_state_dict(
 )
 model.eval()
 
-input_ids = text_to_token_ids("What is the capital of France?", tokenizer).to(device)
+input_ids = text_to_token_ids("Capital of France is what", tokenizer).to(device)
 output_ids = generate(
     model=model,
     user_input=input_ids,
     max_new_tokens=25,
-    temperature=0.6,
+    temperature=0.0,
     top_k=25,
     context_size=MODEL_CONFIG["context_length"],
 )

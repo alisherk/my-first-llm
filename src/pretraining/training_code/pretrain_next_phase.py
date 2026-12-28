@@ -20,18 +20,18 @@ from src.training.train_utils import train_model
 
 tokenizer = tiktoken.get_encoding("gpt2")
 WEIGHTS_DIR = Path(__file__).resolve().parent
-SOURCE_WEIGHTS = WEIGHTS_DIR / "alisher_net_phase_seven_weights.pth"
-OUTPUT_WEIGHTS = WEIGHTS_DIR / "alisher_net_phase_eight_weights.pth"
-CHECKPOINT = WEIGHTS_DIR / "alisher_net_phase_eight_checkpoint.pth"
+SOURCE_WEIGHTS = WEIGHTS_DIR / "alisher_net_phase_eight_weights.pth"
+OUTPUT_WEIGHTS = WEIGHTS_DIR / "alisher_net_phase_nine_weights.pth"
+CHECKPOINT = WEIGHTS_DIR / "alisher_net_phase_nine_checkpoint.pth"
 GUTENBERG_TEXT_DIR = WEIGHTS_DIR.parent / "gutenberg" / "data" / "text"
 WIKITEXT_DIR = WEIGHTS_DIR.parent / "wikitext" / "data" / "wikitext-103-clean-v1"
-REPLAY_PERCENT = 40
+REPLAY_PERCENT = 45
 REPLAY_SEED = 42
 SHUFFLE_BUFFER = 512
 NUM_EPOCHS = 1
 BATCH_SIZE = 2
-INITIAL_LR = 0.000003
-PEAK_LR = 0.00003
+INITIAL_LR = 0.0000003
+PEAK_LR = 0.000003
 EVAL_FREQ = 100
 EVAL_ITER = 10
 CHECKPOINT_FREQ = 500
@@ -125,7 +125,7 @@ def create_wikitext_validation_loader(validation_text):
 
 
 def load_training_state(device, identity):
-    """Start from phase five or restore a matching phase-six checkpoint."""
+    """Start from phase eight or restore a matching phase-nine checkpoint."""
     checkpoint = None
     if CHECKPOINT.exists():
         checkpoint = torch.load(CHECKPOINT, map_location=device, weights_only=True)
@@ -155,7 +155,7 @@ def load_training_state(device, identity):
 
 def main() -> None:
     if OUTPUT_WEIGHTS.exists():
-        raise FileExistsError(f"Phase-six output already exists: {OUTPUT_WEIGHTS}")
+        raise FileExistsError(f"Phase-nine output already exists: {OUTPUT_WEIGHTS}")
     
     if not 0 <= REPLAY_PERCENT < 100:
         raise ValueError("REPLAY_PERCENT must be between 0 and 99")
@@ -199,7 +199,7 @@ def main() -> None:
     print(f"Warmup: {warmup_steps} of {total_steps} steps ({INITIAL_LR} to {PEAK_LR})")
 
     def save_checkpoint(completed_steps: int) -> None:
-        if completed_steps == 200:
+        if completed_steps == 500 or completed_steps % CHECKPOINT_FREQ == 0:
             state = {
                 "identity": identity,
                 "step": completed_steps,
@@ -231,7 +231,7 @@ def main() -> None:
         train_eval_loader=train_eval_loader,
     )
     save_weights(model, OUTPUT_WEIGHTS, overwrite=False)
-    print(f"Saved phase-six weights to {OUTPUT_WEIGHTS}")
+    print(f"Saved phase-nine weights to {OUTPUT_WEIGHTS}")
 
 
 if __name__ == "__main__":
