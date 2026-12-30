@@ -13,9 +13,11 @@ ideas used in machine learning.
 6. [Linear systems and inverses](#linear-systems-of-equations)
 7. [Rank, column space, and null space](#rank-column-space-and-null-space)
 8. [Dot and cross products](#dot-product)
-9. [Cramer's rule](#cramers-rule-as-a-system-to-solve-linear-equations)
-10. [Change of basis](#change-of-basis)
-11. [PCA and low-rank compression](#connection-to-pca-and-low-rank-compression)
+9. [Gaussian elimination](#gaussian-elimination)
+10. [Cramer's rule](#cramers-rule-as-a-system-of-linear-equations)
+11. [Change of basis](#change-of-basis)
+12. [Eigenvalues and eigenvectors](#eigenvalues-and-eigenvectors)
+13. [PCA and low-rank compression](#connection-to-pca-and-low-rank-compression)
 
 ## Linear transformations
 
@@ -619,7 +621,8 @@ $$
 
 So Identity matrix represents no net movement. It means that we are back to the original position after applying a transformation and its inverse.
 
-So we we find this inverse matrix A-1, we can use it to solve linear systems of equations as long as det(A) is not zero:
+Once we find the inverse matrix \(A^{-1}\), we can use it to solve linear
+systems of equations as long as \(\det(A)\neq 0\):
 
 $$
 \mathbf{x} = A^{-1}\mathbf{y}
@@ -627,9 +630,20 @@ $$
 
 Starting from a linear system written as: $A\mathbf{x} = \mathbf{y}$
 
-So you can solve this equation by multiplying both sides by $A^{-1}$: 
+So you can solve this equation by multiplying both sides by $A^{-1}$:
 
-$$A^{-1}(A\mathbf{x}) = A^{-1}\mathbf{y} \implies (A^{-1}A)\mathbf{x} = A^{-1}\mathbf{y} \implies I\mathbf{x} = A^{-1}\mathbf{y} \implies \mathbf{x} = A^{-1}\mathbf{y}$$
+$$
+\begin{aligned}
+A^{-1}(A\mathbf{x})
+  &= A^{-1}\mathbf{y} \\
+(A^{-1}A)\mathbf{x}
+  &= A^{-1}\mathbf{y} \\
+I\mathbf{x}
+  &= A^{-1}\mathbf{y} \\
+\mathbf{x}
+  &= A^{-1}\mathbf{y}
+\end{aligned}
+$$
 
 
 ### Example: solve a 2-by-2 system
@@ -742,11 +756,17 @@ helps explain what a matrix does to a vector.
 
 ## Rank, column space, and null space
 
-The rank of a matrix is the dimension of its column space i.e., the number of linearly independent directions those columns span.For an $m \times n$ matrix $A$:
+The rank of a matrix is the dimension of its column space: the number of
+linearly independent directions its columns span. For an $m \times n$ matrix
+$A$:
 
 - Entries per column: $m$ (ambient space $\mathbb{R}^m$).
 - Number of column vectors: $n$.
-- Rank: $\dim(\operatorname{Col}(A))$.For $A = \begin{pmatrix} 1 & 2 \\ 2 & 4 \\ 3 & 6 \end{pmatrix}$, there are 2 column vectors in $\mathbb{R}^3$. Because the second is $2\times$ the first, they are linearly dependent and span a 1D line, so $\operatorname{rank}(A) = 1$.
+- Rank: $\dim(\operatorname{Col}(A))$. For
+  $A = \begin{pmatrix} 1 & 2 \\ 2 & 4 \\ 3 & 6 \end{pmatrix}$, there are two
+  column vectors in $\mathbb{R}^3$. Because the second is $2$ times the first,
+  they are linearly dependent and span a 1D line, so
+  $\operatorname{rank}(A) = 1$.
 
 Because every column points along the exact same line, so you never unlock a second direction no matter how you combine them.
 For a matrix to have a higher rank, its columns must point in different directions, providing linearly independent vectors that span a larger subspace.
@@ -758,7 +778,9 @@ So span of the vector is the set of all scalar multiples of that vector, forming
 
 Rank is dictated by the column space, meaning the dimensions that can form linearly independent column vectors. The more linearly independent columns you have, the higher the rank of the matrix.
 
-$$\operatorname{rank}(A) = \dim(\operatorname{Col}(A))$$
+$$
+\operatorname{rank}(A) = \dim(\operatorname{Col}(A))
+$$
 
 ### Null space
 
@@ -816,7 +838,8 @@ The Shadow (Scalar Projection): If Vector A has a length of 1 (a unit vector), s
 
 ## Cross product
 
-For two vectors v and w in 3D, the cross product v × w is perpendicular to both. Its magnitude is the
+For two vectors $\mathbf{v}$ and $\mathbf{w}$ in 3D, the cross product
+$\mathbf{v}\times\mathbf{w}$ is perpendicular to both. Its magnitude is the
 area of the parallelogram they span:
 
 ```python
@@ -835,10 +858,13 @@ $$
 =\|\mathbf{v}\|\,\|\mathbf{w}\|\sin\theta
 $$
 
-so v * w = determinant of the parallelogram spanned by v and w
+Thus, $\|\mathbf{v}\times\mathbf{w}\|$ is the determinant (area) of the
+parallelogram spanned by $\mathbf{v}$ and $\mathbf{w}$.
 
-## Gaussian Elimination
-Gaussian elimination solves linear systems $A\mathbf{x} = \mathbf{b}$ using row operations instead of determinants.
+## Gaussian elimination
+
+Gaussian elimination solves linear systems $A\mathbf{x} = \mathbf{b}$ using
+row operations instead of determinants.
 
 For example, consider the system:
 
@@ -859,17 +885,21 @@ $$
 $$
 
 Step 1 — Swap row 1 and row 2 to get a clean pivot:
+
 $$
 \begin{bmatrix} -1 & 2 & -2 \\ 3 & 2 & -4 \end{bmatrix}
 $$
 
 Step 2 — Eliminate below the pivot ($R_2 \leftarrow R_2 + 3R_1$):
+
 $$
 \begin{bmatrix} -1 & 2 & -2 \\ 0 & 8 & -10 \end{bmatrix}
 $$
 
-### Detailed explanation what happened in Step 2: 
+### Detailed explanation: what happened in Step 2
+
 #### Multiply Row 1 by 3
+
 - 3 * (-1) = -3
 - 3 * ( 2) =  6
 - 3 * (-2) = -6
@@ -881,7 +911,8 @@ So 3 * Row 1 is [-3, 6, -6].
 - Column 2 (y term): 2 + 6 = 8
 - Right-hand side: -4 + (-6) = -10
 
-#### New Matrix
+#### New matrix
+
 - Row 1 stays the same: [-1,  2, -2]
 - Row 2 becomes: [ 0,  8, -10]   (meaning 0x + 8y = -10, i.e., 8y = -10)
 
@@ -891,10 +922,12 @@ Step 3 — Back-substitute:
 
 
 
-## Cramer's Rule as a system to solve linear equations
+## Cramer's rule as a system of linear equations
+
 $$
 3x + 2y = -4
 $$
+
 $$
 -1x + 2y = -2
 $$
@@ -1001,7 +1034,10 @@ the system has either no solutions or infinitely many solutions.
 
 ![Cramer's rule ](./visuals/cramers.jpeg)
 
-we are computing a new area for x and y based on the coordinates of the matrix and taking the ratio of original matrix determinal against a new one. Each coordinate ($x$ and $y$) is literally the ratio of a "new, swapped" area divided by the original matrix area ($\det(A)$).
+We are computing a new area for $x$ and $y$ based on the coordinates of the
+matrix and taking the ratio against the original matrix determinant. Each
+coordinate is the ratio of a "new, swapped" area divided by the original
+matrix area $\det(A)$.
 
 ## Change of basis
 
@@ -1119,10 +1155,37 @@ $$
 \mathbf{b}_{\text{std}} \approx (2.12,0.71).
 $$
 
-### Going the Other Way (Standard $\rightarrow$ New Basis)
-Because $P$ is orthogonal ($P^{-1} = P^\top$), you can also read $\mathbf{a}$ in the $(\mathbf{u}, \mathbf{v})$ frame:$$\mathbf{a}_{\text{new}} = P^\top \mathbf{a}_{\text{std}} = \frac{1}{\sqrt{2}} \begin{bmatrix} 1 & 1 \\ -1 & 1 \end{bmatrix} \begin{bmatrix} 3 \\ 1 \end{bmatrix} = \frac{1}{\sqrt{2}} \begin{bmatrix} 4 \\ -2 \end{bmatrix} \approx \begin{bmatrix} 2.83 \\ -1.41 \end{bmatrix}$$
+### Going the other way: standard to new basis
 
-Notice we flip P when converting from the standard basis to the new basis by using its transpose $P^\top$. Because transpose replaces inversion. We do that so that we pick the direction of the map instead of applying the inverse explicitly.
+Because $P$ is orthogonal ($P^{-1}=P^\top$), you can read $\mathbf{a}$ in the
+$(\mathbf{u},\mathbf{v})$ frame:
+
+$$
+\begin{aligned}
+\mathbf{a}_{\text{new}}
+&= P^\top\mathbf{a}_{\text{std}} \\
+&= \frac{1}{\sqrt{2}}
+\begin{bmatrix}
+1 & 1 \\
+-1 & 1
+\end{bmatrix}
+\begin{bmatrix}
+3 \\ 1
+\end{bmatrix} \\
+&= \frac{1}{\sqrt{2}}
+\begin{bmatrix}
+4 \\ -2
+\end{bmatrix}
+\approx
+\begin{bmatrix}
+2.83 \\ -1.41
+\end{bmatrix}.
+\end{aligned}
+$$
+
+When converting from standard coordinates to the new basis, use $P^\top$
+instead of applying $P^{-1}$ explicitly. For an orthogonal basis,
+$P^\top=P^{-1}$, so this transpose selects the inverse map.
 
 ![Change of Basis Illustration](./visuals/change_of_basis.jpeg)
 
@@ -1140,8 +1203,14 @@ b_std = P @ b_new     # tensor([2.1213, 0.7071])
 a_new = P.T @ a_std    # tensor([2.8284, -1.4142])
 ```
 
-#### Vocab 
-An orthonormal set of vectors is a basis whose vectors are both orthogonal (perpendicular) and normal (unit length, $\Vert{}\mathbf{u}\Vert{} = 1$).
+#### Vocabulary
+
+An orthonormal set of vectors is a basis whose vectors are both orthogonal
+(perpendicular) and normal (unit length):
+
+$$
+\|\mathbf{u}\|=1.
+$$
 
 ## Eigenvalues and eigenvectors
 

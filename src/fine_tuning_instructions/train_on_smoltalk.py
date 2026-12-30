@@ -66,6 +66,7 @@ class ConversationTurnDataset(Dataset):
                     response = tokenizer.encode(content)
                     if not response:
                         continue
+
                     context_length = min(
                         len(history),
                         max_length // 4,
@@ -141,6 +142,8 @@ def main() -> None:
     )
 
     collate_batch = partial(collate_conversations, max_length=max_length)
+    # Each example contains conversation history and one assistant reply.
+    # A batch holds up to BATCH_SIZE examples; loss is calculated on replies only.
     train_loader = DataLoader(
         train_dataset,
         batch_size=BATCH_SIZE,
@@ -172,13 +175,14 @@ def main() -> None:
     warmup_steps = total_steps // 10
     prompt = tokenizer.decode(validation_dataset.examples[0][0])
     print(
-        f"Streaming {DATASET_ID} train split; using {len(train_rows)} train and "
-        f"{len(validation_rows)} validation conversations, converted to "
-        f"{len(train_dataset)} and {len(validation_dataset)} assistant turns "
-        f"({total_steps} steps) on {device}; maximum length {max_length} tokens."
+        f"Total training batches: {total_steps:,} "
+        f"({NUM_EPOCHS} epochs, batch size {BATCH_SIZE})"
     )
-    print(f"Starting from {SOURCE_WEIGHTS}; saving to {OUTPUT_WEIGHTS}")
-    print(f"Training sources: {dict(train_dataset.sources)}")
+    """
+     Train batch and target branch example
+     Input:   [User:, Hi, Assistant:, Hello, !]
+     Target:  [-100,  -100, Hello,     !,     EOS]
+    """
 
     if train_dataset.truncated_responses or validation_dataset.truncated_responses:
         print(
