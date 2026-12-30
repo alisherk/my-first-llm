@@ -159,7 +159,7 @@ $$
 
 Multiplying the matrix by a vector gives:
 
-$$
+```math
 Av =
 \begin{bmatrix}
 a & b \\
@@ -182,7 +182,7 @@ b \\ d
 \begin{bmatrix}
 ax + by \\ cx + dy
 \end{bmatrix}
-$$
+```
 
 Thus, each column of \(A\) is the destination of a basis vector.
 
