@@ -760,13 +760,18 @@ The rank of a matrix is the dimension of its column space: the number of
 linearly independent directions its columns span. For an $m \times n$ matrix
 $A$:
 
+```math
+A =
+\begin{bmatrix}
+1 & 2 \\
+2 & 4 \\
+3 & 6
+\end{bmatrix}
+```
+
 - Entries per column: $m$ (ambient space $\mathbb{R}^m$).
 - Number of column vectors: $n$.
-- Rank: $\dim(\mathrm{Col}(A))$. For
-  $A = \begin{pmatrix} 1 & 2 \\ 2 & 4 \\ 3 & 6 \end{pmatrix}$, there are two
-  column vectors in $\mathbb{R}^3$. Because the second is $2$ times the first,
-  they are linearly dependent and span a 1D line, so
-  $\mathrm{rank}(A) = 1$.
+- Rank: is the number of linearly independent columns. The second column is a multiple of the first, so it does not add to the rank. Therefore, the rank is 1.
 
 Because every column points along the exact same line, so you never unlock a second direction no matter how you combine them.
 For a matrix to have a higher rank, its columns must point in different directions, providing linearly independent vectors that span a larger subspace.
