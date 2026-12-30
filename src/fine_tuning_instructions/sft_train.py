@@ -1,6 +1,4 @@
-from collections import Counter
 from functools import partial
-from itertools import islice
 from pathlib import Path
 
 import tiktoken
@@ -8,19 +6,21 @@ import torch
 from datasets import load_dataset
 from torch.utils.data import DataLoader, Dataset
 
-from src.fine_tuning_instructions.data_utils import collate
+from src.fine_tuning_instructions.collate_utils import collate
 from src.model.config import MODEL_CONFIG
 from src.model.main import LLM
 from src.pretraining.training_code.utils import save_weights
 from src.training.train_utils import train_model
 
-DATASET_ID = "HuggingFaceTB/smol-smoltalk"
 WEIGHTS_DIR = Path(__file__).resolve().parent
-SOURCE_WEIGHTS = WEIGHTS_DIR / "ali_net_phase_3_smoltalk_sft_weights.pth"
-OUTPUT_WEIGHTS = WEIGHTS_DIR / "ali_net_phase_4_smoltalk_sft_weights.pth"
+DATASET_DIR = WEIGHTS_DIR / "daily_dialog" / "cleaned"
+TRAIN_DATA = DATASET_DIR / "train_dataset.parquet"
+VALIDATION_DATA = DATASET_DIR / "validation_dataset.parquet"
+SOURCE_WEIGHTS = WEIGHTS_DIR / "ali_net_phase_one_sft_weights.pth"
+OUTPUT_WEIGHTS = WEIGHTS_DIR / "ali_net_phase_two_sft_weights.pth"
 
 BATCH_SIZE = 1
-MAX_LENGTH = 512
+MAX_LENGTH = 1024
 NUM_EPOCHS = 2
 INITIAL_LR = 0.000001
 PEAK_LR = 0.00001
@@ -30,13 +30,11 @@ EVAL_ITER = 10
 SEED = 42
 TRAINING_DATA_SET_SIZE = 3000
 VALIDATION_DATA_SET_SIZE = 100
-SHUFFLE_BUFFER = 5000
 
 
 class ConversationTurnDataset(Dataset):
     def __init__(self, rows, tokenizer: tiktoken.Encoding, max_length: int):
         self.examples: list[tuple[list[int], list[int], bool]] = []
-        self.sources: Counter[str] = Counter()
         self.truncated_responses = 0
         assistant_prefix = tokenizer.encode("### Assistant:\n")
         newline = tokenizer.encode("\n")
@@ -48,8 +46,6 @@ class ConversationTurnDataset(Dataset):
             if not isinstance(messages, list):
                 continue
 
-            source = row.get("source", "unknown")
-            self.sources[source] += 1
             history: list[int] = []
 
             for message in messages:
@@ -112,13 +108,6 @@ def collate_conversations(batch, max_length: int):
     return inputs, targets
 
 
-def take_rows(stream, count: int) -> list[dict]:
-    rows = list(islice(stream, count))
-    if len(rows) < count:
-        raise ValueError(f"Dataset ended after {len(rows)} rows; needed {count}")
-    return rows
-
-
 def main() -> None:
     if OUTPUT_WEIGHTS.exists():
         raise FileExistsError(f"SFT output already exists: {OUTPUT_WEIGHTS}")
@@ -126,14 +115,28 @@ def main() -> None:
     if not SOURCE_WEIGHTS.is_file():
         raise FileNotFoundError(f"Starting model weights not found: {SOURCE_WEIGHTS}")
 
+    for path in (TRAIN_DATA, VALIDATION_DATA):
+        if not path.is_file():
+            raise FileNotFoundError(f"DailyDialog dataset not found: {path}")
+
     tokenizer = tiktoken.get_encoding("gpt2")
     torch.manual_seed(SEED)
 
-    stream = load_dataset(DATASET_ID, split="train", streaming=True)
-    stream = iter(stream.shuffle(seed=SEED, buffer_size=SHUFFLE_BUFFER))
+    data = load_dataset(
+        "parquet",
+        data_files={"train": str(TRAIN_DATA), "validation": str(VALIDATION_DATA)},
+    )
+    for split, count in (
+        ("train", TRAINING_DATA_SET_SIZE),
+        ("validation", VALIDATION_DATA_SET_SIZE),
+    ):
+        if not 0 < count <= len(data[split]):
+            raise ValueError(
+                f"{split} conversation count must be between 1 and {len(data[split])}"
+            )
 
-    validation_rows = take_rows(stream, VALIDATION_DATA_SET_SIZE)
-    train_rows = take_rows(stream, TRAINING_DATA_SET_SIZE)
+    train_rows = data["train"].shuffle(seed=SEED).select(range(TRAINING_DATA_SET_SIZE))
+    validation_rows = data["validation"].select(range(VALIDATION_DATA_SET_SIZE))
 
     max_length = MAX_LENGTH
     train_dataset = ConversationTurnDataset(train_rows, tokenizer, max_length)
@@ -209,7 +212,7 @@ def main() -> None:
     )
 
     save_weights(model, OUTPUT_WEIGHTS, overwrite=False)
-    print(f"Saved Smol-SmolTalk SFT weights to {OUTPUT_WEIGHTS}")
+    print(f"Saved DailyDialog SFT weights to {OUTPUT_WEIGHTS}")
 
 
 if __name__ == "__main__":

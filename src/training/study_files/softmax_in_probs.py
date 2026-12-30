@@ -24,8 +24,7 @@ Extra notes on euler's number e and numerical stability:
     strictly positive domain (0, +inf) while preserving relative gaps as
     multiplicative ratios: exp(a) / exp(b) = exp(a - b).
 
-- Because all terms are now strictly positive, their sum exp_sum = sum_j exp(z_j - m) is a valid normalizer that we can use
-dividing by exp_sum gives probabilities, and subtracting log(exp_sum) from the shifted logits gives log-probabilities.
+- Because all terms are now strictly positive, their sum exp_sum = sum_j exp(z_j - m) is a valid normalizer that we can use to subtract log(exp_sum) from the shifted logits gives log-probabilities.
 """
 
 import torch
@@ -57,7 +56,7 @@ log_softmax:
     class 1 - class 0       1.0000 - 0.1353 = 0.8647.     -0.5921 - (-1.4568) = 0.8647
     class 1 - class 2       1.0000 - 0.0498 = 0.9502.     -0.5921 - (-1.5423) = 0.9502
 
-Log_softmax subtracts one scalar offset Cfrom every logit:
+Log_softmax subtracts one scalar offset C from every logit:
 
     C = m + ln(sum(exp(z_j - m))) log_probs = logits - C
 
@@ -73,17 +72,13 @@ satisfy the normalization contract: sum(exp(log_probs)) = 1
 The normalization is also what makes cross-entropy meaningful.
 
 The forward result is only half of the story. For target class y, cross-entropy
-is
-
-    L = -log(p_y)
+is L = -log(p_y)
 
 where p = softmax(z). We can derive the gradient by writing p_y explicitly:
-
     p_y = exp(z_y) / sum(exp(z_j))
     L = -z_y + log(sum(exp(z_j)))
 
 For each logit z_i,
-
     dL/dz_i = p_i - y_i
 
 

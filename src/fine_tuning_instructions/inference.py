@@ -17,7 +17,7 @@ model_config = {
 }
 
 
-weights_path = Path(__file__).resolve().parent / "ali_net_phase_2_smoltalk_sft_weights.pth"
+weights_path = Path(__file__).resolve().parent / "ali_net_phase_two_sft_weights.pth"
 
 model = LLM(model_config)
 model.load_state_dict(
@@ -34,15 +34,15 @@ else:
 model.to(device)
 model.eval()
 
-user_message = "Tell me a story"
+user_message = "What are some commonly used graphs to show trends in data?"
 prompt = f"### User:\n{user_message}\n### Assistant:\n"
 input_ids = text_to_token_ids(prompt, tokenizer).to(device)
 output_ids = generate(
     model=model,
     user_input=input_ids,
-    max_new_tokens=15,
-    temperature=0.0,
-    top_k=75,
+    max_new_tokens=250,
+    temperature=0.7,
+    top_k=50,
     context_size=MODEL_CONFIG["context_length"],
 )
 
