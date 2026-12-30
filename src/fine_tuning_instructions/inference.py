@@ -3,7 +3,6 @@ from pathlib import Path
 import tiktoken
 import torch
 
-from src.fine_tuning_instructions.data_utils import format_as_alpaca, val_data
 from src.training.text_utils import generate, text_to_token_ids, token_ids_to_text
 
 tokenizer = tiktoken.get_encoding("gpt2")
@@ -18,7 +17,7 @@ model_config = {
 }
 
 
-weights_path = Path(__file__).resolve().parent / "alisher_net_sft_weights.pth"
+weights_path = Path(__file__).resolve().parent / "ali_net_phase_2_smoltalk_sft_weights.pth"
 
 model = LLM(model_config)
 model.load_state_dict(
@@ -35,17 +34,17 @@ else:
 model.to(device)
 model.eval()
 
-instructions, _ = format_as_alpaca(val_data[3])
-
-input_ids = text_to_token_ids(instructions + "\n\n### Output:\n", tokenizer).to(device)
+user_message = "Tell me a story"
+prompt = f"### User:\n{user_message}\n### Assistant:\n"
+input_ids = text_to_token_ids(prompt, tokenizer).to(device)
 output_ids = generate(
     model=model,
     user_input=input_ids,
-    max_new_tokens=25,
+    max_new_tokens=15,
     temperature=0.0,
-    top_k=50,
+    top_k=75,
     context_size=MODEL_CONFIG["context_length"],
 )
 
 print("------------- Output -------------")
-print(token_ids_to_text(output_ids, tokenizer))
+print(token_ids_to_text(output_ids[:, input_ids.shape[1]:], tokenizer))

@@ -165,8 +165,8 @@ run:
 uv run python -m src.fine_tuning_instructions.train_smol_smoltalk
 ```
 
-The script streams the dataset, starts from phase-nine weights, and defaults
-to 1,000 shuffled training conversations plus 100 validation conversations
+The script streams the dataset, starts from the first Smol-SmolTalk SFT weights,
+and defaults to 1,000 shuffled training conversations plus 100 validation conversations
 from the training split, for one epoch, with batch size 1 and a 512-token
 maximum input length to reduce memory. Longer conversations lose older context
 and overlong replies are truncated. Use `--max-length` to choose another
@@ -175,9 +175,25 @@ It creates one training example per
 assistant turn and computes loss only on assistant replies. The official test
 split is left untouched. Increase `--train-conversations` to use a larger
 sample; the default run writes
-`src/fine_tuning_instructions/alisher_net_smol_smoltalk_sft_weights.pth`.
+`src/fine_tuning_instructions/ali_net_phase_2_smoltalk_sft_weights.pth`.
+It starts a fresh optimizer and learning-rate schedule, rather than restoring
+the previous run's optimizer. For a later phase, pass the previous phase's
+weights with `--source-weights` and choose a new output with `--output`.
 The trainer does not save intermediate checkpoints, so an interrupted run
-must restart from phase-nine weights.
+must restart from its source weights.
 `src/fine_tuning_instructions/smol_smoltalk_sample.json` contains two example
 records from the dataset's training split; it is for inspection and is not
 used by the training script. The dataset card lists the Apache-2.0 license.
+
+Compare the starting and newly fine-tuned weights on the validation conversations:
+
+```sh
+uv run python -m src.fine_tuning_instructions.evaluate_smol_smoltalk
+```
+
+This reconstructs the validation sample from the training split using the
+same shuffle seed and buffer, and evaluates all its assistant turns. Match
+`--seed`, `--shuffle-buffer`, `--validation-conversations`, and `--max-length`
+to the training run; the dataset revision must also be unchanged. Supply
+`--base-weights` and `--sft-weights` to compare other phases. Lower response-token loss and perplexity are
+better, but do not by themselves measure the quality of generated answers.

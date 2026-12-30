@@ -1,4 +1,3 @@
-import argparse
 from collections import Counter
 from functools import partial
 from itertools import islice
@@ -17,35 +16,32 @@ from src.training.train_utils import train_model
 
 DATASET_ID = "HuggingFaceTB/smol-smoltalk"
 WEIGHTS_DIR = Path(__file__).resolve().parent
-SOURCE_WEIGHTS = (
-    WEIGHTS_DIR.parent
-    / "pretraining"
-    / "training_code"
-    / "alisher_net_phase_nine_weights.pth"
-)
-OUTPUT_WEIGHTS = WEIGHTS_DIR / "alisher_net_smol_smoltalk_sft_weights.pth"
+SOURCE_WEIGHTS = WEIGHTS_DIR / "ali_net_phase_3_smoltalk_sft_weights.pth"
+OUTPUT_WEIGHTS = WEIGHTS_DIR / "ali_net_phase_4_smoltalk_sft_weights.pth"
 
 BATCH_SIZE = 1
 MAX_LENGTH = 512
-NUM_EPOCHS = 1
+NUM_EPOCHS = 2
 INITIAL_LR = 0.000001
 PEAK_LR = 0.00001
 WEIGHT_DECAY = 0.1
 EVAL_FREQ = 100
 EVAL_ITER = 10
 SEED = 42
+TRAINING_DATA_SET_SIZE = 3000
+VALIDATION_DATA_SET_SIZE = 100
+SHUFFLE_BUFFER = 5000
 
 
 class ConversationTurnDataset(Dataset):
-    """Create one assistant-response training example for each assistant turn."""
-
     def __init__(self, rows, tokenizer: tiktoken.Encoding, max_length: int):
-        self.examples: list[tuple[list[int], list[int]]] = []
+        self.examples: list[tuple[list[int], list[int], bool]] = []
         self.sources: Counter[str] = Counter()
         self.truncated_responses = 0
         assistant_prefix = tokenizer.encode("### Assistant:\n")
         newline = tokenizer.encode("\n")
-        response_limit = max_length - len(assistant_prefix)
+        if max_length <= len(assistant_prefix):
+            raise ValueError("Maximum length must leave room for an assistant reply")
 
         for row in rows:
             messages = row.get("messages")
@@ -70,13 +66,20 @@ class ConversationTurnDataset(Dataset):
                     response = tokenizer.encode(content)
                     if not response:
                         continue
-                    if len(response) > response_limit:
+                    context_length = min(
+                        len(history),
+                        max_length // 4,
+                        max_length - len(assistant_prefix) - 1,
+                    )
+                    response_limit = max_length - len(assistant_prefix) - context_length
+                    truncated = len(response) > response_limit
+                    if truncated:
                         response = response[:response_limit]
                         self.truncated_responses += 1
 
                     prompt_budget = max_length - len(response) - len(assistant_prefix)
                     prompt = history[-prompt_budget:] if prompt_budget else []
-                    self.examples.append((prompt + assistant_prefix, response))
+                    self.examples.append((prompt + assistant_prefix, response, truncated))
 
                     history.extend(assistant_prefix + tokenizer.encode(content) + newline)
                 else:
@@ -90,11 +93,22 @@ class ConversationTurnDataset(Dataset):
         if not self.examples:
             raise ValueError("No assistant turns found in the selected dataset rows")
 
-    def __getitem__(self, index: int) -> tuple[list[int], list[int]]:
+    def __getitem__(self, index: int) -> tuple[list[int], list[int], bool]:
         return self.examples[index]
 
     def __len__(self) -> int:
         return len(self.examples)
+
+
+def collate_conversations(batch, max_length: int):
+    pairs = [(prompt, response) for prompt, response, _ in batch]
+    inputs, targets = collate(
+        pairs, allow_max_length=max_length, mask_instructions=True
+    )
+    for index, (prompt, response, truncated) in enumerate(batch):
+        if truncated:
+            targets[index, len(prompt) + len(response) - 1] = -100
+    return inputs, targets
 
 
 def take_rows(stream, count: int) -> list[dict]:
@@ -105,80 +119,39 @@ def take_rows(stream, count: int) -> list[dict]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(
-        description="Supervised fine-tune AlisherNet on Smol-SmolTalk."
-    )
-    parser.add_argument(
-        "--train-conversations",
-        type=int,
-        default=1000,
-        help="Number of shuffled training conversations to use",
-    )
-    parser.add_argument(
-        "--validation-conversations",
-        type=int,
-        default=100,
-        help="Number of held-out conversations from the training split",
-    )
-    parser.add_argument("--epochs", type=int, default=NUM_EPOCHS)
-    parser.add_argument(
-        "--batch-size",
-        type=int,
-        default=BATCH_SIZE,
-        help="Training and validation batch size (default: 1 to reduce memory)",
-    )
-    parser.add_argument(
-        "--max-length",
-        type=int,
-        default=MAX_LENGTH,
-        help="Maximum input tokens per example (default: 512 to reduce memory)",
-    )
-    parser.add_argument("--shuffle-buffer", type=int, default=5000)
-    parser.add_argument("--seed", type=int, default=SEED)
-    parser.add_argument("--output", type=Path, default=OUTPUT_WEIGHTS)
-    args = parser.parse_args()
-
-    if min(
-        args.train_conversations,
-        args.validation_conversations,
-        args.epochs,
-        args.batch_size,
-        args.shuffle_buffer,
-    ) <= 0:
-        parser.error("conversation counts, epochs, batch size, and shuffle buffer must be positive")
-    if not 8 <= args.max_length <= MODEL_CONFIG["context_length"]:
-        parser.error(f"--max-length must be between 8 and {MODEL_CONFIG['context_length']}")
-    if args.output.exists():
-        raise FileExistsError(f"SFT output already exists: {args.output}")
+    if OUTPUT_WEIGHTS.exists():
+        raise FileExistsError(f"SFT output already exists: {OUTPUT_WEIGHTS}")
+    
+    if not SOURCE_WEIGHTS.is_file():
+        raise FileNotFoundError(f"Starting model weights not found: {SOURCE_WEIGHTS}")
 
     tokenizer = tiktoken.get_encoding("gpt2")
-    torch.manual_seed(args.seed)
-    stream = load_dataset(DATASET_ID, split="train", streaming=True)
-    stream = iter(stream.shuffle(seed=args.seed, buffer_size=args.shuffle_buffer))
-    validation_rows = take_rows(stream, args.validation_conversations)
-    train_rows = take_rows(stream, args.train_conversations)
+    torch.manual_seed(SEED)
 
-    max_length = args.max_length
+    stream = load_dataset(DATASET_ID, split="train", streaming=True)
+    stream = iter(stream.shuffle(seed=SEED, buffer_size=SHUFFLE_BUFFER))
+
+    validation_rows = take_rows(stream, VALIDATION_DATA_SET_SIZE)
+    train_rows = take_rows(stream, TRAINING_DATA_SET_SIZE)
+
+    max_length = MAX_LENGTH
     train_dataset = ConversationTurnDataset(train_rows, tokenizer, max_length)
     validation_dataset = ConversationTurnDataset(
         validation_rows, tokenizer, max_length
     )
-    collate_batch = partial(
-        collate,
-        allow_max_length=max_length,
-        mask_instructions=True,
-    )
+
+    collate_batch = partial(collate_conversations, max_length=max_length)
     train_loader = DataLoader(
         train_dataset,
-        batch_size=args.batch_size,
+        batch_size=BATCH_SIZE,
         collate_fn=collate_batch,
         shuffle=True,
         drop_last=False,
-        generator=torch.Generator().manual_seed(args.seed),
+        generator=torch.Generator().manual_seed(SEED),
     )
     validation_loader = DataLoader(
         validation_dataset,
-        batch_size=args.batch_size,
+        batch_size=BATCH_SIZE,
         collate_fn=collate_batch,
         shuffle=False,
         drop_last=False,
@@ -190,11 +163,12 @@ def main() -> None:
         torch.load(SOURCE_WEIGHTS, map_location=device, weights_only=True),
         strict=True,
     )
+
     optimizer = torch.optim.AdamW(
         model.parameters(), lr=INITIAL_LR, weight_decay=WEIGHT_DECAY
     )
 
-    total_steps = len(train_loader) * args.epochs
+    total_steps = len(train_loader) * NUM_EPOCHS
     warmup_steps = total_steps // 10
     prompt = tokenizer.decode(validation_dataset.examples[0][0])
     print(
@@ -203,7 +177,9 @@ def main() -> None:
         f"{len(train_dataset)} and {len(validation_dataset)} assistant turns "
         f"({total_steps} steps) on {device}; maximum length {max_length} tokens."
     )
+    print(f"Starting from {SOURCE_WEIGHTS}; saving to {OUTPUT_WEIGHTS}")
     print(f"Training sources: {dict(train_dataset.sources)}")
+
     if train_dataset.truncated_responses or validation_dataset.truncated_responses:
         print(
             "Truncated long assistant replies: "
@@ -217,7 +193,7 @@ def main() -> None:
         validation_loader=validation_loader,
         optimizer=optimizer,
         device=device,
-        num_epochs=args.epochs,
+        num_epochs=NUM_EPOCHS,
         eval_freq=EVAL_FREQ,
         eval_iter=EVAL_ITER,
         start_context=prompt,
@@ -228,8 +204,8 @@ def main() -> None:
         sample_eos_id=tokenizer.eot_token,
     )
 
-    save_weights(model, args.output, overwrite=False)
-    print(f"Saved Smol-SmolTalk SFT weights to {args.output}")
+    save_weights(model, OUTPUT_WEIGHTS, overwrite=False)
+    print(f"Saved Smol-SmolTalk SFT weights to {OUTPUT_WEIGHTS}")
 
 
 if __name__ == "__main__":
