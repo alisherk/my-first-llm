@@ -762,11 +762,11 @@ $A$:
 
 - Entries per column: $m$ (ambient space $\mathbb{R}^m$).
 - Number of column vectors: $n$.
-- Rank: $\dim(\operatorname{Col}(A))$. For
+- Rank: $\dim(\mathrm{Col}(A))$. For
   $A = \begin{pmatrix} 1 & 2 \\ 2 & 4 \\ 3 & 6 \end{pmatrix}$, there are two
   column vectors in $\mathbb{R}^3$. Because the second is $2$ times the first,
   they are linearly dependent and span a 1D line, so
-  $\operatorname{rank}(A) = 1$.
+  $\mathrm{rank}(A) = 1$.
 
 Because every column points along the exact same line, so you never unlock a second direction no matter how you combine them.
 For a matrix to have a higher rank, its columns must point in different directions, providing linearly independent vectors that span a larger subspace.
@@ -779,7 +779,7 @@ So span of the vector is the set of all scalar multiples of that vector, forming
 Rank is dictated by the column space, meaning the dimensions that can form linearly independent column vectors. The more linearly independent columns you have, the higher the rank of the matrix.
 
 ```math
-\operatorname{rank}(A) = \dim(\operatorname{Col}(A))
+\mathrm{rank}(A) = \dim(\mathrm{Col}(A))
 ```
 
 ### Null space
@@ -787,7 +787,7 @@ Rank is dictated by the column space, meaning the dimensions that can form linea
 The **null space** contains all input vectors that $A$ maps to zero:
 
 ```math
-\operatorname{Nul}(A)=\{\mathbf{x}\in\mathbb{R}^{n}:A\mathbf{x}=\mathbf{0}\}
+\mathrm{Nul}(A)=\{\mathbf{x}\in\mathbb{R}^{n}:A\mathbf{x}=\mathbf{0}\}
 ```
 
 These are the input directions that the transformation collapses.
@@ -798,7 +798,7 @@ The number of input dimensions is split between the dimensions that survive
 (rank) and the dimensions that collapse to zero (nullity):
 
 ```math
-\operatorname{rank}(A)+\operatorname{nullity}(A)=n
+\mathrm{rank}(A)+\mathrm{nullity}(A)=n
 ```
 
 Here, $n$ is the number of columns of $A$, or the dimension of its input
@@ -1269,25 +1269,6 @@ shorthand based on half the trace and the determinant:
 \lambda=m\pm\sqrt{m^2-p},
 ```
 
-where $m=\frac{\operatorname{tr}(\mathbf{A})}{2}$ and
-$p=\det(\mathbf{A})$.
-
-
-$\operatorname{tr}(\mathbf{A})$ means the **trace** of $\mathbf{A}$: the sum of
-its diagonal entries. The trace is defined only for square matrices.
-
-For example:
-
-```math
-\mathbf{A}=
-\begin{pmatrix}
-a & b\\
-c & d
-\end{pmatrix}
-\quad\Rightarrow\quad
-\operatorname{tr}(\mathbf{A})=a+d.
-```
-
 For the matrix used in the eigenvalue example,
 
 ```math
@@ -1298,9 +1279,7 @@ For the matrix used in the eigenvalue example,
 \end{pmatrix},
 ```
 
-the diagonal entries are both $2$, so
-$\operatorname{tr}(\mathbf{M})=2+2=4$. Thus, half the trace is
-$m=\operatorname{tr}(\mathbf{M})/2=4/2=2$.
+the diagonal entries are both $2$, so trace is $4$ and half the trace is $2$.
 
 ### Example
 
