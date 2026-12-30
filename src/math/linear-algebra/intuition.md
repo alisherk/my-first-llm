@@ -90,7 +90,7 @@ $$
 
 Because linear transformations preserve linear combinations, \(v\) moves to the same linear combination of \(i'\) and \(j'\):
 
-$$
+```math
 v'
 = -1i' + 2j'
 = -1
@@ -105,7 +105,7 @@ v'
 \begin{bmatrix}
 5 \\ 2
 \end{bmatrix}
-$$
+```
 
 For any vector \(v = xi + yj\), the general formula is:
 
