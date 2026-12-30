@@ -26,6 +26,7 @@ htmlcov/
 /src/pretraining/gutenberg/data/
 /src/pretraining/gutenberg/metadata/
 /src/pretraining/wikitext/data/
+/src/fine_tuning_instructions/daily_dialog
 *.pth
 
 # OS and editor files
