@@ -6,10 +6,10 @@ import torch
 from datasets import load_dataset
 from torch.utils.data import DataLoader, Dataset
 
-from src.fine_tuning_instructions.collate_utils import collate
 from src.model.config import MODEL_CONFIG
 from src.model.main import LLM
 from src.pretraining.training_code.utils import save_weights
+from src.sft.collate_utils import collate
 from src.training.train_utils import train_model
 
 WEIGHTS_DIR = Path(__file__).resolve().parent
@@ -76,9 +76,13 @@ class ConversationTurnDataset(Dataset):
 
                     prompt_budget = max_length - len(response) - len(assistant_prefix)
                     prompt = history[-prompt_budget:] if prompt_budget else []
-                    self.examples.append((prompt + assistant_prefix, response, truncated))
+                    self.examples.append(
+                        (prompt + assistant_prefix, response, truncated)
+                    )
 
-                    history.extend(assistant_prefix + tokenizer.encode(content) + newline)
+                    history.extend(
+                        assistant_prefix + tokenizer.encode(content) + newline
+                    )
                 else:
                     history.extend(
                         tokenizer.encode(f"### {role.title()}:\n{content}\n")
@@ -111,7 +115,7 @@ def collate_conversations(batch, max_length: int):
 def main() -> None:
     if OUTPUT_WEIGHTS.exists():
         raise FileExistsError(f"SFT output already exists: {OUTPUT_WEIGHTS}")
-    
+
     if not SOURCE_WEIGHTS.is_file():
         raise FileNotFoundError(f"Starting model weights not found: {SOURCE_WEIGHTS}")
 
@@ -140,9 +144,7 @@ def main() -> None:
 
     max_length = MAX_LENGTH
     train_dataset = ConversationTurnDataset(train_rows, tokenizer, max_length)
-    validation_dataset = ConversationTurnDataset(
-        validation_rows, tokenizer, max_length
-    )
+    validation_dataset = ConversationTurnDataset(validation_rows, tokenizer, max_length)
 
     collate_batch = partial(collate_conversations, max_length=max_length)
     # Each example contains conversation history and one assistant reply.

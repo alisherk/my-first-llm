@@ -5,15 +5,15 @@ import tiktoken
 import torch
 from torch.utils.data import DataLoader
 
-from src.fine_tuning_instructions.data_utils import (
+from src.model.config import MODEL_CONFIG, model_configs
+from src.model.main import LLM
+from src.sft.collate_utils import (
     InstructionDataset,
     collate,
     format_as_alpaca,
     train_data,
     val_data,
 )
-from src.model.config import MODEL_CONFIG, model_configs
-from src.model.main import LLM
 from src.training.train_utils import train_model
 
 tokenizer = tiktoken.get_encoding("gpt2")
@@ -58,7 +58,10 @@ model.to(device)
 batch_size = 2
 
 collate_batch = partial(
-    collate, device="cpu", allow_max_length=model_config["context_length"], mask_instructions=False,
+    collate,
+    device="cpu",
+    allow_max_length=model_config["context_length"],
+    mask_instructions=False,
 )
 train_loader = DataLoader(
     InstructionDataset(train_data, tokenizer),

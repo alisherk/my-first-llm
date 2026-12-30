@@ -6,7 +6,9 @@ import torch
 from datasets import load_dataset
 from torch.utils.data import DataLoader
 
-from src.fine_tuning_instructions.sft_train import (
+from src.model.config import MODEL_CONFIG
+from src.model.main import LLM
+from src.sft.sft_train import (
     MAX_LENGTH,
     OUTPUT_WEIGHTS,
     SOURCE_WEIGHTS,
@@ -15,8 +17,6 @@ from src.fine_tuning_instructions.sft_train import (
     ConversationTurnDataset,
     collate_conversations,
 )
-from src.model.config import MODEL_CONFIG
-from src.model.main import LLM
 from src.training.loss_utils import calculate_data_loader_loss
 
 
