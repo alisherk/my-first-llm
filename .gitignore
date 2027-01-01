@@ -26,7 +26,7 @@ htmlcov/
 /src/pretraining/gutenberg/data/
 /src/pretraining/gutenberg/metadata/
 /src/pretraining/wikitext/data/
-/src/fine_tuning_instructions/daily_dialog
+/src/sft/daily_dialog
 *.pth
 
 # OS and editor files
@@ -36,4 +36,3 @@ htmlcov/
 *.csv
 *.tsv
 *.json
-!/src/fine_tuning_instructions/smol_smoltalk_sample.json

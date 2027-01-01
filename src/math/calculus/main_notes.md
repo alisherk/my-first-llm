@@ -1,13 +1,4 @@
-# The Big Ideas of Calculus
-
-Calculus studies two related kinds of quantities:
-
-- **Derivatives** measure how quickly a quantity changes.
-- **Integrals** measure accumulation, such as area under a curve or total change.
-
-These operations are closely connected: differentiation reverses integration, and integration reverses differentiation, under appropriate conditions. This relationship is described by the **Fundamental Theorem of Calculus**.
-
-![Derivative versus integral](./visuals/derivative-vs-integral.png)
+# Main calculus notes:
 
 ## Derivatives
 
@@ -39,6 +30,49 @@ df=f'(x)\,dx.
 $$
 
 Here, $dx$ represents a small change in $x$, and $df$ represents the corresponding approximate change in $f$.
+f(x) = x^2
+
+Picture a rectangle with x2 which is nudged along the x-axis by a small amount Δx. The area of this thin rectangle is approximately x^2Δx.
+
+![x is nudged along the x-axis](./visuals/nudge_x_by_tiny_amt.jpeg)
+
+## The derivative is sine is cosine and derivative of cosine is negative sine
+![Sine and cosine derivative](./visuals/sine_and_cosine_derivative.jpeg)
+
+## Chain Rule
+Most functions are built by adding, multiplying, and composing simpler functions
+
+
+
+- **Adding:** $\frac{d}{dx}\left(\sin(x) + x^2\right) = \cos(x) + 2x$ 
+  - when it comes to adding, the derivative of the sum of two functions is the sum of their derivatives.
+- **Multiplying:** $\frac{d}{dx}\left(\sin(x)x^2\right) = x^2\cos(x) + 2x\sin(x)$
+   - product rule: the derivative of a product of two functions is given by the derivative of the first times the second plus the first times the derivative of the second.
+- **Composing:** $\frac{d}{dx}\left(\sin(x^2)\right) = 2x\cos(x^2)$
+  - chain rule: the derivative of a composition of functions is the derivative of the outer function evaluated at the inner function times the derivative of the inner function.
+
+
+Knowing the derivative rules for each lets you work through complex expressions layer by layer.
+
+The chain rule is used to differentiate compositions of functions. If $y=f(u)$ and $u=g(x)$, then:
+
+$$
+\frac{dy}{dx} = \frac{dy}{du} \cdot \frac{du}{dx}.
+$$
+
+In other words, the derivative of the outer function with respect to the inner function is multiplied by the derivative of the inner function with respect to $x$.
+![Chain rule](./visuals/chain_rule.jpeg)
+
+## The Big Ideas of Calculus
+
+Calculus studies two related kinds of quantities:
+
+- **Derivatives** measure how quickly a quantity changes.
+- **Integrals** measure accumulation, such as area under a curve or total change.
+
+These operations are closely connected: differentiation reverses integration, and integration reverses differentiation, under appropriate conditions. This relationship is described by the **Fundamental Theorem of Calculus**.
+
+![Derivative versus integral](./visuals/derivative-vs-integral.png)
 
 ## Integrals
 
